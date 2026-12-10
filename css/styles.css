@@ -37,15 +37,16 @@
 
 
 :root {
-  --bg: #f4efe6;
-  --bg-deep: #ebe4d6;
-  --ink: #1c1814;
-  --ink-soft: #5c534b;
-  --ink-faint: #8a8076;
-  --clay: #8E2F1F;
-  --clay-hover: #6F2418;
-  --clay-soft: #8E2F1F;
-  --line: rgba(28, 24, 20, 0.28);
+  --bg: #f8faf9;
+  --bg-deep: #eef3f1;
+  --ink: #0d1f1a;
+  --ink-soft: #3a5048;
+  --ink-faint: #6b7d76;
+  --accent: #1b4d3e;
+  --accent-hover: #0f3529;
+  --accent-soft: #2d6b55;
+  --accent-light: #d4e8e1;
+  --line: rgba(13, 31, 26, 0.18);
   --serif: "Fraunces", "Palatino Linotype", Palatino, "Times New Roman", serif;
   --sans: "Source Sans 3", "Source Sans Pro", "Segoe UI", system-ui, sans-serif;
   --space: clamp(1.25rem, 4vw, 2.5rem);
@@ -102,17 +103,17 @@ img {
 }
 
 a {
-  color: var(--clay);
+  color: var(--accent);
   text-decoration-thickness: 1px;
   text-underline-offset: 0.18em;
 }
 
 a:hover {
-  color: var(--clay-hover);
+  color: var(--accent-hover);
 }
 
 :focus-visible {
-  outline: 2px solid var(--clay);
+  outline: 2px solid var(--accent);
   outline-offset: 3px;
 }
 
@@ -164,7 +165,7 @@ a:hover {
 }
 
 .wordmark:hover {
-  color: var(--clay);
+  color: var(--accent);
 }
 
 .wordmark span {
@@ -193,7 +194,7 @@ a:hover {
 }
 
 .nav-toggle[aria-expanded="true"] {
-  color: var(--clay);
+  color: var(--accent);
 }
 
 .site-nav {
@@ -227,7 +228,7 @@ a:hover {
 
 .site-nav a:hover,
 .site-nav a.cta-nav {
-  color: var(--clay);
+  color: var(--accent);
 }
 
 .cta-nav {
@@ -258,7 +259,7 @@ a:hover {
   font-size: 0.8rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--clay);
+  color: var(--accent);
   font-weight: 600;
   margin: 0 0 1.25rem;
 }
@@ -294,7 +295,7 @@ a:hover {
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  background: var(--clay);
+  background: var(--accent);
   color: #fff;
   text-decoration: none;
   padding: 0.9rem 1.35rem;
@@ -308,7 +309,7 @@ a:hover {
 }
 
 .btn:hover {
-  background: var(--clay-hover);
+  background: var(--accent-hover);
   color: #fff;
 }
 
@@ -322,7 +323,7 @@ a:hover {
 }
 
 .btn-ghost:hover {
-  color: var(--clay);
+  color: var(--accent);
   background: transparent;
 }
 
@@ -358,7 +359,7 @@ a:hover {
 .site-footer .signature {
   margin: 0.35rem 0 1rem;
   font-size: 1.2rem;
-  color: var(--clay);
+  color: var(--accent);
 }
 
 /* Sections */
@@ -376,7 +377,7 @@ a:hover {
   font-size: 0.78rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
-  color: var(--clay);
+  color: var(--accent);
   font-weight: 600;
   margin-bottom: 0.7rem;
 }
@@ -446,7 +447,7 @@ a:hover {
 }
 
 .role {
-  color: var(--clay);
+  color: var(--accent);
   font-weight: 600;
   margin: 0 0 0.7rem;
   font-size: 1rem;
@@ -460,7 +461,7 @@ a:hover {
 
 .icon {
   display: block;
-  color: var(--clay);
+  color: var(--accent);
   flex-shrink: 0;
 }
 
@@ -538,7 +539,7 @@ a:hover {
 .icon-blob .blob {
   position: absolute;
   inset: 0;
-  background: color-mix(in srgb, var(--clay) 12%, var(--bg-deep));
+  background: var(--accent-light);
   border-radius: 62% 38% 55% 45% / 48% 58% 42% 52%;
   z-index: 0;
 }
@@ -638,7 +639,7 @@ a:hover {
   width: 1.05rem;
   height: 1.05rem;
   margin-left: 0.35rem;
-  color: var(--clay);
+  color: var(--accent);
   vertical-align: -0.15rem;
   transform: rotate(12deg);
 }
@@ -685,7 +686,7 @@ a:hover {
   top: 1.15em;
   width: 0.38rem;
   height: 0.38rem;
-  background: var(--clay);
+  background: var(--accent);
   opacity: 0.75;
   border-radius: 60% 40% 55% 45%;
 }
@@ -794,7 +795,7 @@ a:hover {
   font-size: 0.78rem;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--clay);
+  color: var(--accent);
   font-weight: 600;
   margin-bottom: 0.65rem;
 }
@@ -899,7 +900,7 @@ a:hover {
   font-weight: 600;
   letter-spacing: 0.14em;
   text-transform: uppercase;
-  color: var(--clay);
+  color: var(--accent);
   margin-bottom: 0.2rem;
 }
 
@@ -972,7 +973,7 @@ a:hover {
 
 .faq summary::after {
   content: "+";
-  color: var(--clay);
+  color: var(--accent);
   font-weight: 500;
   font-size: 1.4rem;
   line-height: 1;
@@ -1049,7 +1050,7 @@ a:hover {
 .field select:focus,
 .field textarea:focus {
   outline: none;
-  border-bottom-color: var(--clay);
+  border-bottom-color: var(--accent);
 }
 
 .field textarea {
@@ -1128,7 +1129,7 @@ a:hover {
 }
 
 .legal a:hover {
-  color: var(--clay);
+  color: var(--accent);
 }
 
 .legal-doc {
