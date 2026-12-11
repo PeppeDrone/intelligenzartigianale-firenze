@@ -1,96 +1,114 @@
-(function () {
-  "use strict";
+import { ScrollManager } from "./modules/scroll.js";
+import { runPreloader } from "./modules/preloader.js";
+import { initMenu } from "./modules/menu.js";
+import { initForm } from "./modules/form.js";
+import { initVignettes } from "./modules/vignettes.js";
+import { initReel } from "./modules/reel.js";
+import { initProcess } from "./modules/process.js";
+import { initWebGL } from "./modules/webgl.js";
+import { initPins } from "./modules/pin.js";
 
-  var WA_NUMBER = "393382274066";
-  var SMS_NUMBER = "+393382274066";
-  document.documentElement.classList.add("js");
+const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-  var toggle = document.querySelector(".nav-toggle");
-  var nav = document.querySelector(".site-nav");
-  if (toggle && nav) {
-    toggle.addEventListener("click", function () {
-      var open = toggle.getAttribute("aria-expanded") === "true";
-      toggle.setAttribute("aria-expanded", String(!open));
-      nav.classList.toggle("is-open", !open);
-      toggle.textContent = open ? "Menu" : "Chiudi";
+function initFallbackCanvas() {
+  const canvas = document.getElementById("fallback-canvas");
+  if (!canvas) return;
+  const ctx = canvas.getContext("2d");
+  const resize = () => {
+    canvas.width = window.innerWidth;
+    canvas.height = window.innerHeight;
+  };
+  resize();
+  window.addEventListener("resize", resize);
+  let t = 0;
+  const draw = () => {
+    t += 0.01;
+    const w = canvas.width;
+    const h = canvas.height;
+    ctx.fillStyle = "#050E0B";
+    ctx.fillRect(0, 0, w, h);
+    const g = ctx.createRadialGradient(
+      w * 0.5 + Math.sin(t) * 40,
+      h * 0.4,
+      20,
+      w * 0.5,
+      h * 0.5,
+      Math.max(w, h) * 0.55
+    );
+    g.addColorStop(0, "rgba(52,211,153,0.22)");
+    g.addColorStop(0.45, "rgba(27,77,62,0.35)");
+    g.addColorStop(1, "transparent");
+    ctx.fillStyle = g;
+    ctx.fillRect(0, 0, w, h);
+    requestAnimationFrame(draw);
+  };
+  requestAnimationFrame(draw);
+}
+
+async function boot() {
+  const ui = document.getElementById("ui");
+  const indicator = document.getElementById("scroll-indicator");
+
+  if (reducedMotion) {
+    document.documentElement.classList.add("native-scroll");
+  }
+
+  const scroll = new ScrollManager({
+    ui,
+    indicator,
+    reducedMotion,
+  });
+  scroll.bind();
+
+  initMenu(scroll);
+  initForm();
+  initVignettes();
+  const reel = initReel();
+  initProcess(scroll);
+  initPins(scroll);
+
+  document.getElementById("back-top")?.addEventListener("click", () => {
+    scroll.scrollTo(0);
+  });
+
+  // WebGL (graceful fallback)
+  let webgl = null;
+  try {
+    webgl = await initWebGL({
+      canvas: document.getElementById("webgl-canvas"),
+      reducedMotion,
     });
-    nav.querySelectorAll("a").forEach(function (link) {
-      link.addEventListener("click", function () {
-        toggle.setAttribute("aria-expanded", "false");
-        nav.classList.remove("is-open");
-        toggle.textContent = "Menu";
-      });
-    });
+  } catch (err) {
+    console.warn("WebGL init failed, using fallback", err);
+    document.documentElement.classList.add("no-webgl");
+  }
+  if (!webgl) {
+    document.documentElement.classList.add("no-webgl");
+    initFallbackCanvas();
   }
 
-  if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
-    var nodes = document.querySelectorAll(".on-scroll");
-    if ("IntersectionObserver" in window) {
-      var io = new IntersectionObserver(
-        function (entries) {
-          entries.forEach(function (entry) {
-            if (entry.isIntersecting) {
-              entry.target.classList.add("is-in");
-              io.unobserve(entry.target);
-            }
-          });
-        },
-        { threshold: 0.12, rootMargin: "0px 0px -8% 0px" }
-      );
-      nodes.forEach(function (el) { io.observe(el); });
-    } else {
-      nodes.forEach(function (el) { el.classList.add("is-in"); });
-    }
-  } else {
-    document.querySelectorAll(".on-scroll").forEach(function (el) {
-      el.classList.add("is-in");
-    });
-  }
+  scroll.on((px, p) => {
+    reel.update?.(px);
+    webgl?.setScrollProgress?.(p);
+  });
 
-  function isIOS() {
-    return /iPhone|iPad|iPod/i.test(navigator.userAgent);
-  }
+  await runPreloader({ duration: reducedMotion ? 0 : 1700 });
+  scroll.measure();
+  window.__IA_SCROLL = scroll;
 
-  function gather() {
-    var form = document.getElementById("contatto-form");
-    if (!form) return "";
-    var nome = (form.nome.value || "").trim();
-    var zona = (form.zona.value || "").trim();
-    var lavoro = (form.lavoro.value || "").trim();
-    var messaggio = (form.messaggio.value || "").trim();
-    var parts = ["Buongiorno, vi contatto dal sito Intelligenza Artigianale."];
-    if (nome) parts.push("Sono " + nome + ".");
-    if (zona) parts.push("Zona: " + zona + ".");
-    if (lavoro) parts.push("Lavoro richiesto: " + lavoro + ".");
-    if (messaggio) parts.push(messaggio);
-    else parts.push("Vorrei un sopralluogo gratuito e un preventivo.");
-    return parts.join(" ");
-  }
+  let last = performance.now();
+  const frame = (now) => {
+    const dt = Math.min(0.05, (now - last) / 1000);
+    last = now;
+    scroll.update(dt);
+    requestAnimationFrame(frame);
+  };
+  requestAnimationFrame(frame);
 
-  function openWhatsApp(text) {
-    var url = "https://wa.me/" + WA_NUMBER + "?text=" + encodeURIComponent(text);
-    window.open(url, "_blank", "noopener");
-  }
+  // Remeasure after fonts / layout
+  setTimeout(() => scroll.measure(), 400);
+  setTimeout(() => scroll.measure(), 1200);
+  window.addEventListener("load", () => scroll.measure());
+}
 
-  function openSms(text) {
-    var href = isIOS()
-      ? "sms:" + SMS_NUMBER + "&body=" + encodeURIComponent(text)
-      : "sms:" + SMS_NUMBER + "?body=" + encodeURIComponent(text);
-    window.location.href = href;
-  }
-
-  var form = document.getElementById("contatto-form");
-  if (form) {
-    form.addEventListener("submit", function (event) {
-      event.preventDefault();
-      openWhatsApp(gather());
-    });
-    var smsBtn = document.getElementById("invia-sms");
-    if (smsBtn) {
-      smsBtn.addEventListener("click", function () {
-        if (typeof form.reportValidity === "function" && !form.reportValidity()) return;
-        openSms(gather());
-      });
-    }
-  }
-})();
+boot();

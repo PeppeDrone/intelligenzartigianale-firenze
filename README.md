@@ -1,26 +1,31 @@
-# Intelligenza Artigianale
+# Intelligenza Artigianale — Firenze
 
-Sito statico di Intelligenza Artigianale (Firenze), per GitHub Pages.
+Sito statico (GitHub Pages) di **Intelligenza Artigianale**: soluzioni AI su misura per imprese (visione artificiale, automazione documentale, workflow), con interazioni ispirate a [lusion.co](https://lusion.co/) e palette verde scuro.
 
-Il dominio è **intelligenzartigianale-firenze.it**. I riferimenti nel sito (`index.html`, `privacy.html`, `sitemap.xml`, `robots.txt`) e il file `CNAME` puntano a `https://intelligenzartigianale-firenze.it/`.
+## Stack
 
-## GitHub Pages
+- HTML / CSS / JS moduli ES (nessun bundler)
+- Three.js r158 vendored in `/vendor/three/`
+- Font self-hosted: Space Grotesk + IBM Plex Mono (`/fonts/`)
+- Dominio: `intelligenzartigianale-firenze.it` (`CNAME`)
 
-Il sito va servito dalla root del branch `main`. Finché il dominio non è completamente propagato, l’indirizzo temporaneo è `https://peppedrone.github.io/intelligenzartigianale-firenze/`.
+## Contenuti principali
 
-## DNS (Aruba)
+- Proposta: «Dimmi il problema. Eccolo risolto. Questo è il prezzo.» — primo problema gratis
+- Fondatori: Piergiuseppe Liuzzi e Andrea Mannini (+ team)
+- Clienti reali (fatti): Arre Formaggi, Taralloro
+- Contatto: WhatsApp / SMS `+39 338 227 4066`
 
-Record già impostati:
+## Sviluppo locale
 
-- quattro record **A** per l’apex `@` (intelligenzartigianale-firenze.it):
+Apri con un server statico (i moduli ES richiedono HTTP):
 
-  - `185.199.108.153`
-  - `185.199.109.153`
-  - `185.199.110.153`
-  - `185.199.111.153`
+```bash
+python3 -m http.server 8080
+```
 
-- un record **CNAME** per `www` che punta a `peppedrone.github.io`.
+Poi visita `http://localhost:8080`.
 
-La zona `.it` può impiegare fino a 24–48 ore a risolversi. “Enforce HTTPS” su GitHub Pages si attiva quando GitHub ha emesso il certificato, dopo che il DNS risponde.
+## Privacy
 
-La cartella `raw/` e le anteprime locali (`p_*.png`, `preview_*.png`) non fanno parte del sito pubblicato.
+Vedi `privacy.html`. Nessun cookie di profilazione né analytics di terze parti.
