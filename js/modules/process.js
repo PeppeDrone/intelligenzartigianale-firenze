@@ -3,27 +3,27 @@
 const COPY = [
   {
     title: "Dal caos della giornata",
-    desc: "Documenti, pacchi, frame telecamera e ordini entrano disordinati — la materia prima del lavoro quotidiano.",
+    desc: "Documenti, pacchi, immagini dalla linea e ordini entrano disordinati — il lavoro quotidiano, così com’è.",
   },
   {
     title: "Visione AI",
-    desc: "I frame passano sotto una scansione: bounding box mint, difetti evidenziati, pezzi contati.",
+    desc: "Le immagini vengono analizzate in tempo reale: difetti segnalati, pezzi contati, qualità sotto controllo.",
   },
   {
     title: "Documenti in riga",
-    desc: "I fogli si aprono in campi strutturati e volano verso il gestionale.",
+    desc: "I fogli si aprono in campi strutturati e alimentano il gestionale senza ricopiatura manuale.",
   },
   {
     title: "Workflow e agenti",
-    desc: "I nodi si collegano: messaggi e pratiche trovano da soli la coda giusta.",
+    desc: "Messaggi e pratiche trovano la coda giusta: il flusso si organizza da solo, con regole chiare.",
   },
   {
     title: "Revisione umana",
-    desc: "Un anello di controllo: le eccezioni restano in evidenza per l’approvazione di una persona.",
+    desc: "Le eccezioni restano in evidenza: una persona approva, corregge e mantiene il controllo.",
   },
   {
     title: "Eccolo risolto.",
-    desc: "Output ordinato: griglia, contatori generici in movimento, decisioni dove servono.",
+    desc: "Dati strutturati, indicatori operativi in tempo reale e decisioni dove servono.",
   },
 ];
 

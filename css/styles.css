@@ -341,6 +341,7 @@ html.is-light-bg #scroll-indicator .bar {
   color: #fff;
   line-height: 1.1;
   max-width: 14em;
+  transition: color 0.35s ease, mix-blend-mode 0.35s ease;
 }
 .wordmark span {
   display: block;
@@ -348,6 +349,27 @@ html.is-light-bg #scroll-indicator .bar {
   font-size: 0.72em;
   letter-spacing: 0.08em;
   opacity: 0.85;
+}
+/* Fixed header sits above a transformed #ui, so exclusion blends against
+   the dark WebGL layer — switch to solid dark text on light sections. */
+html.is-light-bg .wordmark {
+  mix-blend-mode: normal;
+  color: var(--bg-deep);
+}
+html.is-light-bg .header-center {
+  color: var(--bg-deep);
+}
+html.is-light-bg .ambient-dot {
+  background: rgba(244, 248, 246, 0.92);
+  border-color: rgba(5, 14, 11, 0.14);
+}
+html.is-light-bg .ambient-dot i {
+  background: var(--bg-deep);
+}
+html.is-light-bg .pill-light {
+  background: var(--paper);
+  color: var(--bg-deep);
+  box-shadow: 0 0 0 1px rgba(5, 14, 11, 0.12);
 }
 .header-center {
   max-width: 28em;
@@ -357,11 +379,22 @@ html.is-light-bg #scroll-indicator .bar {
   font-weight: 500;
   letter-spacing: -0.01em;
   opacity: 1;
-  transition: opacity 0.4s ease;
+  transition: opacity 0.4s ease, color 0.35s ease;
 }
 .header-center.is-hidden {
   opacity: 0;
   pointer-events: none;
+}
+.hero-statement {
+  display: none;
+  margin: 0;
+  padding: 0 var(--base-padding-x);
+  max-width: 22em;
+  font-size: clamp(1.15rem, 5.2vw, 1.55rem);
+  line-height: 1.2;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+  color: var(--paper);
 }
 .header-actions {
   display: flex;
@@ -1725,6 +1758,18 @@ html.is-ready .header-actions .pill:nth-child(3) { transition-delay: 0.1s; }
   }
   .mobile-menu-btn {
     display: inline-flex;
+  }
+  .hero-statement {
+    display: block;
+    margin: 0.25rem auto 1.25rem;
+    text-align: left;
+  }
+  .hero {
+    padding-top: calc(var(--base-padding-y) + 4.5em);
+  }
+  .hero-stage-wrap {
+    min-height: 0;
+    flex: 1;
   }
   #scroll-indicator {
     width: 2px;
