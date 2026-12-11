@@ -2,3 +2,6 @@
 /raw/
 p_*.png
 preview_*.png
+node_modules/
+.DS_Store
+*.log
