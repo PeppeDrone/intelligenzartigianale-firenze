@@ -45,11 +45,24 @@ function initFallbackCanvas() {
   requestAnimationFrame(draw);
 }
 
+function prefersNativeScroll() {
+  if (reducedMotion) return true;
+  // Real phones: custom fixed-viewport drag feels broken vs OS momentum scroll.
+  try {
+    if (window.matchMedia("(pointer: coarse)").matches) return true;
+    if (window.matchMedia("(max-width: 812px)").matches) return true;
+  } catch {
+    /* ignore */
+  }
+  return window.innerWidth <= 812;
+}
+
 async function boot() {
   const ui = document.getElementById("ui");
   const indicator = document.getElementById("scroll-indicator");
+  const nativeScroll = prefersNativeScroll();
 
-  if (reducedMotion) {
+  if (nativeScroll) {
     document.documentElement.classList.add("native-scroll");
   }
 
@@ -57,6 +70,7 @@ async function boot() {
     ui,
     indicator,
     reducedMotion,
+    enabled: !nativeScroll,
   });
   scroll.bind();
 

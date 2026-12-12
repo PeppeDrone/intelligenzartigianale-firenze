@@ -24,6 +24,11 @@ export function initMenu(scroll) {
     btn?.setAttribute("aria-expanded", String(open));
     mobileBtn?.classList.toggle("is-open", open);
     mobileBtn?.setAttribute("aria-expanded", String(open));
+    // Prevent background rubber-band scroll while the menu is open on phones.
+    if (document.documentElement.classList.contains("native-scroll")) {
+      document.documentElement.style.overflow = open ? "hidden" : "";
+      document.body.style.overflow = open ? "hidden" : "";
+    }
   };
 
   const toggle = () => setOpen(!open);

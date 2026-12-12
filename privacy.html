@@ -2,7 +2,7 @@
 <html lang="it">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Privacy e cookie — Intelligenza Artigianale</title>
   <meta name="description" content="Informativa privacy e cookie di Intelligenza Artigianale. Nessun cookie di profilazione, nessun analytics di terze parti.">
   <link rel="canonical" href="https://intelligenzartigianale-firenze.it/privacy.html">
@@ -18,8 +18,18 @@
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="css/styles.css">
   <style>
-    html, body { overflow: auto; height: auto; }
+    html, body { overflow-x: hidden; overflow-y: auto; height: auto; }
     #ui { display: none; }
+    @media (max-width: 812px) {
+      .site-header { grid-template-columns: 1fr auto; }
+      .header-center { display: none; }
+      .header-actions .pill-dark { display: none; }
+      .header-actions .pill-light {
+        height: 3.2em;
+        padding: 0 1.1em;
+        font-size: 0.72em;
+      }
+    }
   </style>
 </head>
 <body>

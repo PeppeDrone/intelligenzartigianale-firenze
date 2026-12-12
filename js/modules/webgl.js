@@ -57,7 +57,17 @@ export async function initWebGL({ canvas, reducedMotion = false } = {}) {
     return null;
   }
 
-  const dpr = Math.min(1.5, window.devicePixelRatio || 1);
+  const isMobile =
+    window.innerWidth < 812 ||
+    (() => {
+      try {
+        return window.matchMedia("(pointer: coarse)").matches;
+      } catch {
+        return false;
+      }
+    })();
+  const dprCap = isMobile ? 1.25 : 1.5;
+  const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
   renderer.setPixelRatio(dpr);
   renderer.setSize(window.innerWidth, window.innerHeight, false);
   renderer.setClearColor(0x000000, 0);
@@ -156,9 +166,18 @@ export async function initWebGL({ canvas, reducedMotion = false } = {}) {
   const resize = () => {
     const w = window.innerWidth;
     const h = window.innerHeight;
+    const mobile =
+      w < 812 ||
+      (() => {
+        try {
+          return window.matchMedia("(pointer: coarse)").matches;
+        } catch {
+          return false;
+        }
+      })();
     camera.aspect = w / h;
     camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(1.5, devicePixelRatio || 1));
+    renderer.setPixelRatio(Math.min(mobile ? 1.25 : 1.5, devicePixelRatio || 1));
     renderer.setSize(w, h, false);
   };
   window.addEventListener("resize", resize);

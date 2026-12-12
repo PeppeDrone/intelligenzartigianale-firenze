@@ -35,6 +35,10 @@ export function runPreloader({ duration = 1600 } = {}) {
         setTimeout(() => {
           root.classList.add("is-done");
           document.documentElement.classList.add("is-ready");
+          // Fully remove from accessibility / paint after fade to avoid ghost digits.
+          setTimeout(() => {
+            if (root.classList.contains("is-done")) root.style.display = "none";
+          }, 700);
           resolve();
         }, 220);
       }
