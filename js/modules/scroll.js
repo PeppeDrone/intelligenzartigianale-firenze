@@ -1,4 +1,7 @@
-/** Lusion-style ScrollManager: exponential wheel easing + touch inertia. */
+/** Lusion-style ScrollManager: exponential wheel easing + touch inertia.
+ *  On mobile / coarse pointers, `enabled` stays false and we sync to native
+ *  `window.scrollY` so iOS/Android momentum scrolling stays intact.
+ */
 
 const WHEEL_EASE = 12;
 const DRAG_HISTORY_MAX = 0.1;
@@ -9,12 +12,12 @@ const MIN_SCROLL = 0.1;
 const WHEEL_CLAMP = 200;
 
 export class ScrollManager {
-  constructor({ ui, indicator, reducedMotion = false } = {}) {
+  constructor({ ui, indicator, reducedMotion = false, enabled } = {}) {
     this.ui = ui;
     this.indicator = indicator;
     this.bar = indicator?.querySelector(".bar");
     this.reducedMotion = reducedMotion;
-    this.enabled = !reducedMotion;
+    this.enabled = enabled != null ? !!enabled : !reducedMotion;
 
     this.scrollPixel = 0;
     this.targetScrollPixel = 0;
@@ -27,6 +30,12 @@ export class ScrollManager {
     this.lastInputAt = 0;
     this.listeners = new Set();
     this._onResize = () => this.measure();
+    this._onNativeScroll = () => {
+      if (this.enabled) return;
+      this.scrollPixel = window.scrollY || document.documentElement.scrollTop || 0;
+      this.targetScrollPixel = this.scrollPixel;
+      this.emit();
+    };
     this._bound = false;
   }
 
@@ -45,6 +54,14 @@ export class ScrollManager {
     if (!page) return;
     const h = page.scrollHeight;
     this.maxScroll = Math.max(0, h - window.innerHeight);
+
+    if (!this.enabled) {
+      this.scrollPixel = window.scrollY || document.documentElement.scrollTop || 0;
+      this.targetScrollPixel = this.scrollPixel;
+      this.emit();
+      return;
+    }
+
     this.targetScrollPixel = Math.min(this.targetScrollPixel, this.maxScroll);
     this.scrollPixel = Math.min(this.scrollPixel, this.maxScroll);
     this.applyTransform();
@@ -66,16 +83,22 @@ export class ScrollManager {
   }
 
   showIndicator() {
-    if (!this.indicator) return;
+    if (!this.enabled || !this.indicator) return;
     this.indicator.classList.add("is-visible");
     this.lastInputAt = performance.now();
   }
 
   bind() {
-    if (this._bound || !this.enabled) return;
+    if (this._bound) return;
     this._bound = true;
 
     window.addEventListener("resize", this._onResize, { passive: true });
+
+    if (!this.enabled) {
+      window.addEventListener("scroll", this._onNativeScroll, { passive: true });
+      this.measure();
+      return;
+    }
 
     window.addEventListener(
       "wheel",
@@ -136,12 +159,11 @@ export class ScrollManager {
       this.dragHistory = [];
     };
 
+    // Desktop Lusion drag: mouse only — touch stays with native OS scrolling
+    // when this manager is enabled (fine pointer / wide screens).
     window.addEventListener("mousedown", onPointerDown);
     window.addEventListener("mousemove", onPointerMove);
     window.addEventListener("mouseup", onPointerUp);
-    window.addEventListener("touchstart", onPointerDown, { passive: true });
-    window.addEventListener("touchmove", onPointerMove, { passive: false });
-    window.addEventListener("touchend", onPointerUp);
 
     window.addEventListener("keydown", (e) => {
       const page = window.innerHeight * 0.85;
@@ -171,14 +193,16 @@ export class ScrollManager {
   scrollTo(pixel, immediate = false) {
     const target = Math.max(0, Math.min(this.maxScroll, pixel));
     this.targetScrollPixel = target;
-    if (immediate || !this.enabled) {
+    if (!this.enabled) {
+      window.scrollTo({ top: target, behavior: immediate ? "auto" : "smooth" });
+      this.scrollPixel = immediate ? target : this.scrollPixel;
+      this.emit();
+      return;
+    }
+    if (immediate) {
       this.scrollPixel = target;
-      if (!this.enabled) {
-        window.scrollTo({ top: target, behavior: immediate ? "auto" : "smooth" });
-      } else {
-        this.applyTransform();
-        this.emit();
-      }
+      this.applyTransform();
+      this.emit();
     }
     this.showIndicator();
   }
@@ -186,7 +210,11 @@ export class ScrollManager {
   scrollToElement(el, offset = 0) {
     if (!el) return;
     if (!this.enabled) {
-      el.scrollIntoView({ behavior: "smooth", block: "start" });
+      const top =
+        el.getBoundingClientRect().top +
+        (window.scrollY || document.documentElement.scrollTop || 0) +
+        offset;
+      window.scrollTo({ top: Math.max(0, top), behavior: "smooth" });
       return;
     }
     const page = document.getElementById("page-container");
@@ -196,7 +224,7 @@ export class ScrollManager {
 
   update(dt) {
     if (!this.enabled) {
-      this.scrollPixel = window.scrollY || 0;
+      this.scrollPixel = window.scrollY || document.documentElement.scrollTop || 0;
       this.maxScroll = Math.max(
         0,
         (document.getElementById("page-container")?.scrollHeight || 0) -
