@@ -28,15 +28,25 @@ export class ScrollManager {
     this.dragStartScroll = 0;
     this.dragHistory = [];
     this.lastInputAt = 0;
+    this.inputLocked = false;
     this.listeners = new Set();
     this._onResize = () => this.measure();
     this._onNativeScroll = () => {
-      if (this.enabled) return;
+      if (this.enabled || this.inputLocked) return;
       this.scrollPixel = window.scrollY || document.documentElement.scrollTop || 0;
       this.targetScrollPixel = this.scrollPixel;
       this.emit();
     };
     this._bound = false;
+  }
+
+  setInputLocked(locked) {
+    this.inputLocked = !!locked;
+    if (locked) {
+      this.velocity = 0;
+      this.dragging = false;
+      this.targetScrollPixel = this.scrollPixel;
+    }
   }
 
   on(fn) {
@@ -103,6 +113,10 @@ export class ScrollManager {
     window.addEventListener(
       "wheel",
       (e) => {
+        if (this.inputLocked) {
+          e.preventDefault();
+          return;
+        }
         e.preventDefault();
         let dy = e.deltaY;
         if (e.deltaMode === 1) dy *= 16;
@@ -119,6 +133,7 @@ export class ScrollManager {
     );
 
     const onPointerDown = (e) => {
+      if (this.inputLocked) return;
       if (e.target.closest("a,button,input,textarea,select,label,.interactive")) return;
       this.dragging = true;
       this.dragStartY = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
@@ -128,7 +143,7 @@ export class ScrollManager {
     };
 
     const onPointerMove = (e) => {
-      if (!this.dragging) return;
+      if (this.inputLocked || !this.dragging) return;
       const y = e.clientY ?? e.touches?.[0]?.clientY ?? 0;
       const dy = this.dragStartY - y;
       this.targetScrollPixel = Math.max(
@@ -166,6 +181,7 @@ export class ScrollManager {
     window.addEventListener("mouseup", onPointerUp);
 
     window.addEventListener("keydown", (e) => {
+      if (this.inputLocked) return;
       const page = window.innerHeight * 0.85;
       let dy = 0;
       if (e.key === "ArrowDown" || e.key === "PageDown" || e.key === " ") dy = e.key === " " && e.shiftKey ? -page : page * (e.key === "ArrowDown" ? 0.15 : 1);

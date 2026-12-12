@@ -85,30 +85,32 @@ async function boot() {
     scroll.scrollTo(0);
   });
 
-  // WebGL (graceful fallback)
+  // Preloader responds to scroll immediately — WebGL loads in parallel.
+  const preloaderDone = runPreloader({
+    scrollManager: scroll,
+  });
+
   let webgl = null;
-  try {
-    webgl = await initWebGL({
-      canvas: document.getElementById("webgl-canvas"),
-      reducedMotion,
-    });
-  } catch (err) {
-    console.warn("WebGL init failed, using fallback", err);
-    document.documentElement.classList.add("no-webgl");
-  }
-  if (!webgl) {
-    document.documentElement.classList.add("no-webgl");
-    initFallbackCanvas();
-  }
+  const webglReady = (async () => {
+    try {
+      webgl = await initWebGL({
+        canvas: document.getElementById("webgl-canvas"),
+        reducedMotion,
+      });
+    } catch (err) {
+      console.warn("WebGL init failed, using fallback", err);
+      document.documentElement.classList.add("no-webgl");
+    }
+    if (!webgl) {
+      document.documentElement.classList.add("no-webgl");
+      initFallbackCanvas();
+    }
+  })();
 
   scroll.on((px, p) => {
     reel.update?.(px);
     webgl?.setScrollProgress?.(p);
   });
-
-  await runPreloader({ duration: reducedMotion ? 0 : 1700 });
-  scroll.measure();
-  window.__IA_SCROLL = scroll;
 
   let last = performance.now();
   const frame = (now) => {
@@ -118,6 +120,13 @@ async function boot() {
     requestAnimationFrame(frame);
   };
   requestAnimationFrame(frame);
+
+  await preloaderDone;
+  await webglReady;
+
+  scroll.scrollTo(0, true);
+  scroll.measure();
+  window.__IA_SCROLL = scroll;
 
   // Remeasure after fonts / layout
   setTimeout(() => scroll.measure(), 400);

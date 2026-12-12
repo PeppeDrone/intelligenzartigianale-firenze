@@ -104,6 +104,22 @@ html.native-scroll #scroll-indicator {
   display: none;
 }
 
+/* Lock page scroll while the scroll-driven preloader is active */
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+html.is-preloading.native-scroll,
+html.is-preloading.native-scroll body {
+  overflow: hidden !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -258,6 +274,7 @@ html.is-light-bg #scroll-indicator .bar {
 
 /* —— Preloader —— */
 #preloader {
+  --preloader-p: 0;
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -266,6 +283,8 @@ html.is-light-bg #scroll-indicator .bar {
   align-items: center;
   justify-content: center;
   pointer-events: all;
+  touch-action: none;
+  overscroll-behavior: none;
   transition: opacity 0.6s var(--ease-lusion), visibility 0.6s;
 }
 #preloader.is-done {
@@ -275,6 +294,12 @@ html.is-light-bg #scroll-indicator .bar {
 }
 #preloader.is-done .preloader-percent {
   display: none;
+}
+.preloader-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2.25rem;
 }
 .preloader-mark {
   width: 72px;
@@ -288,15 +313,50 @@ html.is-light-bg #scroll-indicator .bar {
   background: var(--paper);
   border-radius: 4px;
   opacity: 0;
-  transform: scale(0.6);
-  animation: markIn 0.45s var(--ease-lusion) forwards;
+  transform: scale(0.55);
+  will-change: opacity, transform;
 }
-.preloader-mark span:nth-child(1) { animation-delay: 0.05s; background: var(--emerald); }
-.preloader-mark span:nth-child(2) { animation-delay: 0.15s; background: var(--mint); height: 45%; align-self: start; }
-.preloader-mark span:nth-child(3) { animation-delay: 0.25s; background: var(--g-3); width: 45%; }
-.preloader-mark span:nth-child(4) { animation-delay: 0.35s; }
-@keyframes markIn {
-  to { opacity: 1; transform: scale(1); }
+.preloader-mark span:nth-child(1) { background: var(--emerald); }
+.preloader-mark span:nth-child(2) { background: var(--mint); height: 45%; align-self: start; }
+.preloader-mark span:nth-child(3) { background: var(--g-3); width: 45%; }
+.preloader-cue {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.85rem;
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.22em;
+  text-transform: uppercase;
+  color: rgba(143, 211, 176, 0.78);
+  transition: opacity 0.35s var(--ease-lusion), visibility 0.35s;
+  user-select: none;
+}
+.preloader-cue-label {
+  white-space: nowrap;
+}
+.preloader-cue-arrow {
+  width: 1px;
+  height: 2rem;
+  background: linear-gradient(
+    to bottom,
+    rgba(52, 211, 153, 0.95),
+    rgba(52, 211, 153, 0)
+  );
+  transform-origin: top center;
+  animation: preloaderCuePulse 1.55s var(--ease-lusion) infinite;
+}
+@keyframes preloaderCuePulse {
+  0%,
+  100% {
+    transform: scaleY(0.72) translateY(0);
+    opacity: 0.35;
+  }
+  50% {
+    transform: scaleY(1) translateY(5px);
+    opacity: 1;
+  }
 }
 .preloader-percent {
   position: absolute;
@@ -319,11 +379,17 @@ html.is-light-bg #scroll-indicator .bar {
 .preloader-percent-digit-num {
   display: flex;
   flex-direction: column;
-  transition: transform 0.35s var(--ease-lusion);
+  transition: transform 0.28s var(--ease-lusion);
 }
 .preloader-percent-digit-num span {
   height: 0.9em;
   line-height: 0.9em;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preloader-cue-arrow {
+    animation: none;
+  }
 }
 
 /* —— Header —— */
