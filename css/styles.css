@@ -104,6 +104,22 @@ html.native-scroll #scroll-indicator {
   display: none;
 }
 
+/* Lock page scroll while the scroll-driven preloader is active */
+html.is-preloading,
+html.is-preloading body {
+  overflow: hidden !important;
+  height: 100% !important;
+  min-height: 0 !important;
+  overscroll-behavior: none;
+  touch-action: none;
+}
+html.is-preloading.native-scroll,
+html.is-preloading.native-scroll body {
+  overflow: hidden !important;
+  height: 100% !important;
+  min-height: 0 !important;
+}
+
 a {
   color: inherit;
   text-decoration: none;
@@ -258,6 +274,7 @@ html.is-light-bg #scroll-indicator .bar {
 
 /* —— Preloader —— */
 #preloader {
+  --preloader-p: 0;
   position: fixed;
   inset: 0;
   z-index: 200;
@@ -266,6 +283,8 @@ html.is-light-bg #scroll-indicator .bar {
   align-items: center;
   justify-content: center;
   pointer-events: all;
+  touch-action: none;
+  overscroll-behavior: none;
   transition: opacity 0.6s var(--ease-lusion), visibility 0.6s;
 }
 #preloader.is-done {
@@ -276,28 +295,40 @@ html.is-light-bg #scroll-indicator .bar {
 #preloader.is-done .preloader-percent {
   display: none;
 }
+.preloader-stage {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
 .preloader-mark {
+  --mark-scale: 0.78;
+  --mark-glow: 0.18;
   width: 72px;
   height: 72px;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   gap: 6px;
+  transform: scale(var(--mark-scale));
+  filter: drop-shadow(0 0 calc(10px + var(--mark-glow) * 28px) rgba(52, 211, 153, calc(0.2 + var(--mark-glow) * 0.55)));
+  will-change: transform, filter;
 }
 .preloader-mark span {
   background: var(--paper);
   border-radius: 4px;
   opacity: 0;
-  transform: scale(0.6);
-  animation: markIn 0.45s var(--ease-lusion) forwards;
+  transform: scale(0.55);
+  transform-origin: center;
+  will-change: opacity, transform;
 }
-.preloader-mark span:nth-child(1) { animation-delay: 0.05s; background: var(--emerald); }
-.preloader-mark span:nth-child(2) { animation-delay: 0.15s; background: var(--mint); height: 45%; align-self: start; }
-.preloader-mark span:nth-child(3) { animation-delay: 0.25s; background: var(--g-3); width: 45%; }
-.preloader-mark span:nth-child(4) { animation-delay: 0.35s; }
-@keyframes markIn {
-  to { opacity: 1; transform: scale(1); }
+.preloader-mark span:nth-child(1) {
+  background: var(--emerald);
+  /* Seed of the mark — clearly visible at 000 */
+  opacity: 1;
+  transform: scale(1);
 }
+.preloader-mark span:nth-child(2) { background: var(--mint); height: 45%; align-self: start; }
+.preloader-mark span:nth-child(3) { background: var(--g-3); width: 45%; }
 .preloader-percent {
   position: absolute;
   left: var(--base-padding-x);
@@ -319,12 +350,13 @@ html.is-light-bg #scroll-indicator .bar {
 .preloader-percent-digit-num {
   display: flex;
   flex-direction: column;
-  transition: transform 0.35s var(--ease-lusion);
+  transition: transform 0.28s var(--ease-lusion);
 }
 .preloader-percent-digit-num span {
   height: 0.9em;
   line-height: 0.9em;
 }
+
 
 /* —— Header —— */
 .site-header {
