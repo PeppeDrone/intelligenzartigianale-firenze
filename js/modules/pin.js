@@ -1,7 +1,7 @@
 /**
- * Sticky simulation inside a transformed scroll root.
- * CSS sticky/fixed break when an ancestor has transform — so we
- * offset the "sticky" panel with translateY while its section crosses the viewport.
+ * Sticky simulation for pinned process / tunnel panels.
+ * Uses absolute + translateY so pinning works even when an ancestor
+ * has overflow-x clipping (which breaks CSS position:sticky).
  */
 
 export function initPins(scroll) {
@@ -37,6 +37,7 @@ export function initPins(scroll) {
   };
 
   if (scroll) scroll.on(update);
+  window.addEventListener("scroll", update, { passive: true });
   window.addEventListener("resize", update, { passive: true });
   setTimeout(update, 50);
   setTimeout(update, 400);

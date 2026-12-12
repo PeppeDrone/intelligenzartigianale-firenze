@@ -44,7 +44,8 @@ export function initProcess(scroll) {
   }));
 
   const resize = () => {
-    const dpr = Math.min(1.5, devicePixelRatio || 1);
+    const narrow = window.innerWidth < 812;
+    const dpr = Math.min(narrow ? 1.25 : 1.5, devicePixelRatio || 1);
     const r = canvas.getBoundingClientRect();
     canvas.width = Math.max(2, Math.floor(r.width * dpr));
     canvas.height = Math.max(2, Math.floor(r.height * dpr));
@@ -81,25 +82,27 @@ export function initProcess(scroll) {
       ctx.fillRect(Math.random() * w, Math.random() * h, 1.5, 1.5);
     }
 
+    const s = Math.max(0.55, Math.min(1, w / 900));
     const gates = [
-      { x: 0.3, label: "VISIONE AI" },
+      { x: 0.3, label: w < 520 ? "VISIONE" : "VISIONE AI" },
       { x: 0.48, label: "DOCUMENTI" },
       { x: 0.66, label: "WORKFLOW" },
-      { x: 0.8, label: "REVISIONE" },
+      { x: 0.8, label: w < 520 ? "REVIEW" : "REVISIONE" },
     ];
 
     gates.forEach((gate, i) => {
       const active = smooth > i * 0.18 + 0.12;
       const gx = gate.x * w;
+      const gateW = 20 * s;
       ctx.strokeStyle = active ? "#34D399" : "rgba(143,211,176,0.25)";
-      ctx.lineWidth = active ? 3 : 1;
-      ctx.strokeRect(gx - 10, h * 0.18, 20, h * 0.64);
+      ctx.lineWidth = (active ? 3 : 1) * s;
+      ctx.strokeRect(gx - gateW / 2, h * 0.18, gateW, h * 0.64);
       if (active) {
         ctx.fillStyle = "rgba(52,211,153,0.08)";
-        ctx.fillRect(gx - 10, h * 0.18, 20, h * 0.64);
+        ctx.fillRect(gx - gateW / 2, h * 0.18, gateW, h * 0.64);
       }
       ctx.fillStyle = active ? "#8FD3B0" : "rgba(244,248,246,0.35)";
-      ctx.font = `${Math.max(10, h * 0.022)}px "IBM Plex Mono", monospace`;
+      ctx.font = `${Math.max(9, h * 0.022 * s)}px "IBM Plex Mono", monospace`;
       ctx.save();
       ctx.translate(gx, h * 0.14);
       ctx.textAlign = "center";
@@ -155,28 +158,28 @@ export function initProcess(scroll) {
       ctx.globalAlpha = 0.85;
       if (p.kind === 0) {
         // document
-        ctx.fillRect(x - 12, y - 16, 24, 30);
+        ctx.fillRect(x - 12 * s, y - 16 * s, 24 * s, 30 * s);
         ctx.fillStyle = "#071A14";
-        ctx.fillRect(x - 8, y - 10, 16, 3);
-        ctx.fillRect(x - 8, y - 4, 12, 3);
+        ctx.fillRect(x - 8 * s, y - 10 * s, 16 * s, 3 * s);
+        ctx.fillRect(x - 8 * s, y - 4 * s, 12 * s, 3 * s);
       } else if (p.kind === 1) {
         // parcel
-        ctx.fillRect(x - 14, y - 12, 28, 24);
+        ctx.fillRect(x - 14 * s, y - 12 * s, 28 * s, 24 * s);
         ctx.strokeStyle = "#050E0B";
-        ctx.strokeRect(x - 14, y - 12, 28, 24);
+        ctx.strokeRect(x - 14 * s, y - 12 * s, 28 * s, 24 * s);
       } else if (p.kind === 2) {
         // camera frame
         ctx.strokeStyle = color;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x - 16, y - 12, 32, 24);
+        ctx.lineWidth = 2 * s;
+        ctx.strokeRect(x - 16 * s, y - 12 * s, 32 * s, 24 * s);
         if (local > 0.28 && local < 0.48) {
           ctx.strokeStyle = "#34D399";
-          ctx.strokeRect(x - 8, y - 6, 16, 12);
+          ctx.strokeRect(x - 8 * s, y - 6 * s, 16 * s, 12 * s);
         }
       } else {
         // gear / node
         ctx.beginPath();
-        ctx.arc(x, y, 9, 0, Math.PI * 2);
+        ctx.arc(x, y, 9 * s, 0, Math.PI * 2);
         ctx.fill();
       }
       ctx.globalAlpha = 1;
