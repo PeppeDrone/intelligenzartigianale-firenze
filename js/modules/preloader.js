@@ -24,8 +24,8 @@ export function runPreloader({
 } = {}) {
   const root = document.getElementById("preloader");
   const digits = [...document.querySelectorAll(".preloader-percent-digit")];
+  const mark = root?.querySelector(".preloader-mark");
   const markSpans = [...document.querySelectorAll(".preloader-mark span")];
-  const cue = root?.querySelector(".preloader-cue");
   if (!root) return Promise.resolve();
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -51,8 +51,13 @@ export function runPreloader({
   let touchY = null;
   let touchActive = false;
 
+  // Span 0 is the seed (always on). Spans 1–3 assemble across the scroll range.
+  const SPAN_START = [0, 8, 28, 52];
+  const SPAN_SPAN = [0, 26, 28, 30];
+
   const setDigits = (n) => {
     const value = clamp(n, 0, 100);
+    const p = value / 100;
     const s = String(Math.floor(value)).padStart(3, "0");
     digits.forEach((el, i) => {
       const d = Number(s[i]);
@@ -60,17 +65,27 @@ export function runPreloader({
       if (roller) roller.style.transform = `translateY(${-d * 0.9}em)`;
     });
     root.dataset.progress = String(Math.floor(value));
-    root.style.setProperty("--preloader-p", String(value / 100));
-    if (cue) {
-      cue.style.opacity = String(clamp(1 - value / 28, 0, 1));
-      cue.style.visibility = value >= 28 ? "hidden" : "visible";
+    root.style.setProperty("--preloader-p", String(p));
+
+    // Whole mark grows + glows as progress advances.
+    if (mark) {
+      mark.style.setProperty("--mark-scale", String(0.78 + p * 0.42));
+      mark.style.setProperty("--mark-glow", String(p));
     }
+
     markSpans.forEach((span, i) => {
-      const threshold = i * 22;
-      const local = clamp((value - threshold) / 18, 0, 1);
+      let local;
+      if (i === 0) {
+        // Beginning of the symbol — clearly visible from 000, slight settle.
+        local = 1;
+      } else {
+        local = clamp((value - SPAN_START[i]) / SPAN_SPAN[i], 0, 1);
+        // Ease-out so assembly feels smooth.
+        local = 1 - Math.pow(1 - local, 2.2);
+      }
       span.style.opacity = String(local);
       span.style.transform = `scale(${0.55 + local * 0.45})`;
-      span.classList.toggle("is-on", local > 0.85);
+      span.classList.toggle("is-on", local > 0.92);
     });
   };
 
