@@ -1,7 +1,7 @@
-/** Scroll/swipe-driven odometer preloader (000→100). No auto-advance. */
+/** Scroll/swipe-driven circuit preloader (000→100). No auto-advance. */
 
 const SCROLL_DISTANCE = 1050;
-const HOLD_AT_100_MS = 260;
+const HOLD_AT_100_MS = 520;
 const FADE_MS = 650;
 const EASE = 14;
 const WHEEL_CLAMP = 160;
@@ -23,7 +23,9 @@ export function runPreloader({
   scrollManager = null,
 } = {}) {
   const root = document.getElementById("preloader");
-  const digits = [...document.querySelectorAll(".preloader-percent-digit")];
+  const dial = root?.querySelector("#charge");
+  const track = root?.querySelector(".gate-track");
+  const title = root?.querySelector("#gate-title");
   const mark = root?.querySelector(".preloader-mark");
   const markSpans = [...document.querySelectorAll(".preloader-mark span")];
   if (!root) return Promise.resolve();
@@ -51,42 +53,26 @@ export function runPreloader({
   let touchY = null;
   let touchActive = false;
 
-  // Span 0 is the seed (always on). Spans 1–3 assemble across the scroll range.
-  const SPAN_START = [0, 8, 28, 52];
-  const SPAN_SPAN = [0, 26, 28, 30];
-
+  const thresholds = [33, 66, 100];
+  const states = ["Accendi l’officina.", "Energia attiva.", "Segnale ricevuto.", "Accesso sbloccato."];
+  let previous = -1;
   const setDigits = (n) => {
-    const value = clamp(n, 0, 100);
-    const p = value / 100;
-    const s = String(Math.floor(value)).padStart(3, "0");
-    digits.forEach((el, i) => {
-      const d = Number(s[i]);
-      const roller = el.querySelector(".preloader-percent-digit-num");
-      if (roller) roller.style.transform = `translateY(${-d * 0.9}em)`;
+    const charge = Math.floor(clamp(n, 0, 100));
+    if (charge === previous) return;
+    previous = charge;
+    dial.textContent = String(charge).padStart(3, "0");
+    track.setAttribute("aria-valuenow", charge);
+    root.dataset.progress = charge;
+    root.style.setProperty("--charge", charge + "%");
+    mark.style.setProperty("--mark-scale", 0.88 + charge * 0.0012);
+    const level = thresholds.filter(step => charge >= step).length;
+    markSpans.forEach((piece, i) => {
+      piece.classList.toggle("is-on", i <= level);
     });
-    root.dataset.progress = String(Math.floor(value));
-    root.style.setProperty("--preloader-p", String(p));
-
-    // Whole mark grows + glows as progress advances.
-    if (mark) {
-      mark.style.setProperty("--mark-scale", String(0.78 + p * 0.42));
-      mark.style.setProperty("--mark-glow", String(p));
-    }
-
-    markSpans.forEach((span, i) => {
-      let local;
-      if (i === 0) {
-        // Beginning of the symbol — clearly visible from 000, slight settle.
-        local = 1;
-      } else {
-        local = clamp((value - SPAN_START[i]) / SPAN_SPAN[i], 0, 1);
-        // Ease-out so assembly feels smooth.
-        local = 1 - Math.pow(1 - local, 2.2);
-      }
-      span.style.opacity = String(local);
-      span.style.transform = `scale(${0.55 + local * 0.45})`;
-      span.classList.toggle("is-on", local > 0.92);
+    [...track.children].forEach((step, i) => {
+      step.classList.toggle("is-lit", i < level);
     });
+    if (states[level] !== title.textContent) title.textContent = states[level];
   };
 
   setDigits(0);

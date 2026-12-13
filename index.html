@@ -45,30 +45,26 @@
 <body>
   <a class="skip" href="#contenuto">Vai al contenuto</a>
 
-  <div id="preloader" data-progress="000" role="img" aria-label="Scorri per entrare">
-    <div class="preloader-stage">
-      <div class="preloader-mark" aria-hidden="true">
-        <span></span><span></span><span></span><span></span>
-      </div>
+  <div id="preloader" data-progress="0" role="group" aria-labelledby="gate-title" aria-describedby="gate-help">
+    <div class="gate-head mono">
+      <span>Intelligenza Artigianale</span><span>Firenze</span>
     </div>
-    <div class="preloader-percent" id="preloader-percent" aria-live="polite">
-      <div class="preloader-percent-digit" data-digit="0"><div class="preloader-percent-digit-num"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
-      <div class="preloader-percent-digit" data-digit="0"><div class="preloader-percent-digit-num"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
-      <div class="preloader-percent-digit" data-digit="0"><div class="preloader-percent-digit-num"><span>0</span><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span><span>9</span></div></div>
+    <div class="gate-core">
+      <div class="dial" aria-hidden="true">
+        <div class="dial-ticks"></div>
+        <div class="preloader-mark"><span></span><span></span><span></span><span></span></div>
+        <span class="dial-value"><b id="charge">000</b> / 100</span>
+      </div>
+      <h2 id="gate-title">Accendi l’officina.</h2>
+      <p id="gate-help"><span class="gate-desktop">Scorri o premi ↓ per caricare il circuito</span><span class="gate-touch">Scorri verso l’alto per caricare il circuito</span></p>
+    </div>
+    <div class="gate-track mono" role="progressbar" aria-label="Carica del circuito" aria-valuenow="0">
+      <span>01 <b>Energia</b></span><span>02 <b>Segnale</b></span><span>03 <b>Avvio</b></span>
     </div>
   </div>
 
-  <canvas id="webgl-canvas" aria-hidden="true"></canvas>
-  <canvas id="fallback-canvas" aria-hidden="true"></canvas>
-  <canvas id="transition-overlay" aria-hidden="true"></canvas>
-
   <header class="site-header" id="site-header">
     <a class="wordmark" href="#inizio">Intelligenza Artigianale<span>Firenze</span></a>
-    <p class="header-center" id="header-center">
-      <span class="kinetic-line"><span class="kinetic-word" style="--d:.05s">Creiamo</span> <span class="kinetic-word" style="--d:.1s">sistemi</span> <span class="kinetic-word" style="--d:.15s">AI</span></span>
-      <span class="kinetic-line"><span class="kinetic-word" style="--d:.2s">che</span> <span class="kinetic-word" style="--d:.25s">trasformano</span> <span class="kinetic-word" style="--d:.3s">il</span> <span class="kinetic-word" style="--d:.35s">caos</span></span>
-      <span class="kinetic-line"><span class="kinetic-word" style="--d:.4s">operativo</span> <span class="kinetic-word" style="--d:.45s">in</span> <span class="kinetic-word" style="--d:.5s">ordine</span> <span class="kinetic-word" style="--d:.55s">misurabile</span></span>
-    </p>
     <div class="header-actions">
       <span class="ambient-dot" id="ambient-dot" aria-hidden="true"><i></i></span>
       <a class="pill pill-dark" id="pill-talk" href="https://wa.me/393382274066?text=Salve%2C%20vi%20contatto%20dal%20sito%20Intelligenza%20Artigianale.%20Vorrei%20raccontarvi%20un%20problema%20della%20mia%20azienda." target="_blank" rel="noopener noreferrer">
@@ -92,7 +88,6 @@
       <div class="menu-card" style="--open-delay:.0s">
         <nav>
           <a class="menu-link" href="#soluzioni"><span class="roll-text"><span><em>Soluzioni</em><em>Soluzioni</em></span></span><span class="link-arrow"></span></a>
-          <a class="menu-link" href="#prodotti"><span class="roll-text"><span><em>Prodotti</em><em>Prodotti</em></span></span><span class="link-arrow"></span></a>
           <a class="menu-link" href="#casi"><span class="roll-text"><span><em>Casi</em><em>Casi</em></span></span><span class="link-arrow"></span></a>
           <a class="menu-link" href="#metodo"><span class="roll-text"><span><em>Metodo</em><em>Metodo</em></span></span><span class="link-arrow"></span></a>
           <a class="menu-link" href="#chi-siamo"><span class="roll-text"><span><em>Chi siamo</em><em>Chi siamo</em></span></span><span class="link-arrow"></span></a>
@@ -103,10 +98,6 @@
         <p class="menu-note">Agevolazioni</p>
         <p>Ti aiutiamo a capire quali bandi e incentivi digitali possono finanziare il tuo progetto AI.</p>
         <p style="margin-top:.85rem"><a class="pill pill-dark" href="#agevolazioni" style="display:inline-flex">Scopri i bandi<span class="dot" style="margin-left:.5em"></span></a></p>
-      </div>
-      <div class="menu-card dark" style="--open-delay:.16s">
-        <p class="menu-note">Primo problema gratis</p>
-        <p>Raccontaci la tua giornata. Risolviamo il primo problema concreto come prova, poi ti diciamo il prezzo.</p>
       </div>
     </div>
   </div>
@@ -119,206 +110,60 @@
 
         <!-- HERO -->
         <section class="hero section" id="inizio" data-bg="dark">
-          <p class="hero-statement" id="hero-statement">
-            Creiamo sistemi AI che trasformano il caos operativo in ordine misurabile
-          </p>
-          <div class="hero-stage-wrap">
-            <div class="hero-stage" id="hero-stage">
-              <span class="hero-stage-label">La tua giornata, oggi</span>
-              <div class="hero-stage-slot" id="hero-slot"></div>
+          <div class="hero-intro">
+            <h1>Intelligenza<br>artificiale.<br><em>Fatta a mano.</em></h1>
+            <p>Tu ci mostri come lavori. Insieme scopriamo possibilità a cui non avevi pensato. Poi costruiamo ciò che ancora non esiste.</p>
+            <a class="pill hero-link" href="#contatti">Raccontaci come lavori <span aria-hidden="true">↗</span></a>
+          </div>
+          <figure id="hero-stage">
+            <div class="device">
+              <canvas id="webgl-canvas" aria-label="Modulo di visione in 3D con ottica, sensore e scheda elettronica"></canvas>
             </div>
-          </div>
-          <div class="hero-bottom">
-            <div class="crosses" aria-hidden="true"><span>+</span><span>+</span><span>+</span><span>+</span></div>
-            <p class="scroll-cue mono">Scroll to explore</p>
-          </div>
+            <figcaption class="mono">
+              <span>Fig. 01 &nbsp; / &nbsp; Hardware + AI</span>
+              <button id="assemble" type="button" class="interactive mono" hidden>Assembla</button>
+            </figcaption>
+          </figure>
         </section>
 
-        <!-- SHOWCASE / REEL -->
-        <section class="section section-showcase" id="come-lavoriamo" data-bg="dark">
-          <div class="grid-12">
-            <h2 class="big-title" style="grid-column:1 / 8">Dal caos<br>all’ordine.</h2>
-            <div class="showcase-copy">
-              <p>Documenti, pacchi, frame telecamera, email e pratiche d’ufficio entrano disordinati. Li facciamo passare da visione AI, automazione documentale e orchestrazione di workflow — con una persona che approva i casi critici.</p>
-              <div class="pill-row">
-                <a class="pill pill-ghost" href="#metodo"><span class="dot"></span> Il nostro approccio</a>
-                <a class="pill pill-dark" href="#processo"><span class="label">Guarda il flusso</span><span class="dot"></span></a>
-              </div>
-            </div>
-          </div>
-
-          <div class="reel-block">
-            <div class="marquee" aria-hidden="true">
-              <div class="marquee-track">▶ Guarda il processo · Visione · Documenti · Workflow · Revisione umana · ▶ Guarda il processo · Visione · Documenti · Workflow · Revisione umana · </div>
-            </div>
-            <div class="reel-card" id="reel-card">
-              <canvas id="reel-canvas" class="reel-visual" width="1280" height="720" aria-label="Animazione del processo AI"></canvas>
-              <div class="reel-overlay">
-                <div class="reel-play">Play <span class="play-badge"></span> Reel</div>
-              </div>
-            </div>
-            <div class="marquee" aria-hidden="true">
-              <div class="marquee-track">▶ Guarda il processo · Visione · Documenti · Workflow · Revisione umana · ▶ Guarda il processo · Visione · Documenti · Workflow · Revisione umana · </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- CLIENT STRIP -->
-        <section class="section-light" data-bg="light" style="padding:0">
-          <div class="client-strip" aria-label="Clienti">
-            <div class="marquee">
-              <div class="marquee-track">Arre Formaggi · Taralloro · Arre Formaggi · Taralloro · Arre Formaggi · Taralloro · Arre Formaggi · Taralloro · </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- PER CHI LAVORIAMO -->
-        <section class="section section-light" id="per-chi" data-bg="light">
+        <!-- SOLUZIONI -->
+        <section class="section" id="soluzioni" data-bg="dark">
           <header class="section-head">
             <div>
-              <span class="kicker">Per chi lavoriamo</span>
-              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Il lavoro quotidiano<br>che pesa di più.</h2>
+              <span class="kicker">Soluzioni</span>
+              <h2 class="big-title">E se potessi…</h2>
             </div>
-            <p class="aside">Voci tipiche di titolari, direzione e amministrazione — non citazioni di clienti nominati.</p>
           </header>
-          <div class="pain-grid">
-            <article class="pain-card">
-              <p class="role">Titolare / direzione</p>
-              <p>«I dati sono sparsi in cinque sistemi. Per capire cosa succede davvero mi serve una giornata di riunioni.»</p>
-            </article>
-            <article class="pain-card">
-              <p class="role">Operations</p>
-              <p>«I report arrivano a fine mese, quando il problema è già passato. Vorrei vedere la linea mentre lavora.»</p>
-            </article>
-            <article class="pain-card">
-              <p class="role">Amministrazione</p>
-              <p>«Passiamo le giornate a ricopiare documenti, fatture e DDT. È lavoro di precisione, ma non è lavoro umano.»</p>
-            </article>
-          </div>
-        </section>
-
-        <!-- PRODOTTI / CAPABILITY CARDS -->
-        <section class="section" id="prodotti" data-bg="dark">
-          <header class="section-head">
-            <div>
-              <span class="kicker">Prodotti & capacità</span>
-              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Strumenti che<br>restano tuoi.</h2>
-            </div>
-            <p class="aside">Soluzioni costruite sui tuoi processi, non software da scaffale. Ogni pezzo nasce dal problema reale.</p>
-          </header>
-          <div class="work-grid">
-            <article class="work-card interactive" data-vignette="data">
-              <div class="work-media"><canvas class="vignette" width="800" height="600"></canvas><div class="glow"></div></div>
-              <p class="work-meta">Analisi · Linguaggio naturale · Dashboard</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Interroga i tuoi dati</span></h3>
-              <p class="work-body">Fai domande in italiano sui dati operativi e ricevi risposte strutturate, grafici e export — senza aspettare il report di fine mese.</p>
-            </article>
+          <div class="work-grid" id="prodotti">
             <article class="work-card interactive" data-vignette="vision">
-              <div class="work-media"><canvas class="vignette" width="800" height="600"></canvas><div class="glow"></div></div>
-              <p class="work-meta">Visione · Qualità · Linea</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Occhio sulla produzione</span></h3>
-              <p class="work-body">Telecamere e modelli che segnalano difetti, contano pezzi e tracciano flussi. La macchina evidenzia, l’operatore decide.</p>
+              <div class="work-media"><canvas class="vignette" aria-hidden="true"></canvas></div>
+              <p class="work-meta">01 · Visione e sensori</p>
+              <h3 class="work-title">Vedere un difetto mentre nasce?</h3>
+              <p class="work-body">Una telecamera osserva il pezzo. Incrociamo le immagini con i segnali della macchina per capire quando cambia la lavorazione e avvisare chi è in linea.</p>
+            </article>
+            <article class="work-card interactive" data-vignette="data">
+              <div class="work-media"><canvas class="vignette" aria-hidden="true"></canvas></div>
+              <p class="work-meta">02 · Dati e previsioni</p>
+              <h3 class="work-title">Provare una decisione prima di prenderla?</h3>
+              <p class="work-body">Fai una domanda in italiano. Un modello usa i tuoi dati per confrontare scenari diversi e mostrarti come cambiano tempi, costi e margini.</p>
             </article>
             <article class="work-card interactive" data-vignette="docs">
-              <div class="work-media"><canvas class="vignette" width="800" height="600"></canvas><div class="glow"></div></div>
-              <p class="work-meta">Documenti · OCR · Gestionale</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Documenti che si sistemano</span></h3>
-              <p class="work-body">Fatture, DDT, ordini cartacei e pratiche: estrazione, validazione e scrittura nel gestionale, con eccezioni in coda umana.</p>
-            </article>
-            <article class="work-card interactive" data-vignette="agent">
-              <div class="work-media"><canvas class="vignette" width="800" height="600"></canvas><div class="glow"></div></div>
-              <p class="work-meta">Agenti · Back-office · Assistenza</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Assistente operativo</span></h3>
-              <p class="work-body">Un assistente che conosce le tue procedure: risponde, avvia pratiche e prepara bozze — sempre sotto supervisione.</p>
+              <div class="work-media"><canvas class="vignette" aria-hidden="true"></canvas></div>
+              <p class="work-meta">03 · Documenti e assistenti</p>
+              <h3 class="work-title">Leggere solo le righe che non tornano?</h3>
+              <p class="work-body">Un assistente confronta ordini, DDT e fatture con il gestionale. Ti presenta le discrepanze con la riga originale, così puoi decidere come procedere.</p>
             </article>
             <article class="work-card interactive" data-vignette="fleet">
-              <div class="work-media"><canvas class="vignette" width="800" height="600"></canvas><div class="glow"></div></div>
-              <p class="work-meta">Logistica · Pianificazione · Flotte</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Pianificazione intelligente</span></h3>
-              <p class="work-body">Ordinamento missioni, vincoli e priorità per flotte e magazzini: meno vuoto, meno ritardi, più controllo.</p>
-            </article>
-            <article class="work-card interactive" data-vignette="factory">
-              <div class="work-media"><canvas class="vignette" width="800" height="600"></canvas><div class="glow"></div></div>
-              <p class="work-meta">Fabbrica · Sensori · LLM</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">AI accanto alla macchina</span></h3>
-              <p class="work-body">Modelli e agenti collegati a PLC, sensori e storico: suggerimenti di processo, allarmi e istruzioni in linguaggio chiaro.</p>
+              <div class="work-media"><canvas class="vignette" aria-hidden="true"></canvas></div>
+              <p class="work-meta">04 · Logistica e pianificazione</p>
+              <h3 class="work-title">Riorganizzare un turno in corsa?</h3>
+              <p class="work-body">Se una consegna slitta, il sistema ricalcola percorsi e priorità tenendo conto dei mezzi disponibili, delle scadenze e dei vincoli di magazzino.</p>
             </article>
           </div>
-        </section>
-
-        <!-- SOLUZIONI / PILLARS -->
-        <section class="section section-sage" id="soluzioni" data-bg="light">
-          <header class="section-head">
-            <div>
-              <span class="kicker">Cosa facciamo</span>
-              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Cinque pilastri,<br>un solo obiettivo.</h2>
-            </div>
-            <p class="aside">Dalla fondamenta digitale alla governance: costruiamo ciò che serve, al prezzo giusto.</p>
-          </header>
-          <div class="work-grid">
-            <article class="work-card">
-              <div class="work-media" style="background:linear-gradient(135deg,#0F3529,#1B4D3E)"><div class="glow"></div></div>
-              <p class="work-meta">01 · Fondamenta digitali</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Basi solide</span></h3>
-              <p class="work-body">Siti con assistente AI, backend e API, integrazioni legacy/ETL, data warehouse. Senza fondamenta, l’AI galleggia.</p>
-              <ul class="work-list">
-                <li>Siti e portali con assistente contestuale</li>
-                <li>API e backend su misura</li>
-                <li>Integrazione sistemi legacy e ETL</li>
-                <li>Data warehouse operativo</li>
-              </ul>
-            </article>
-            <article class="work-card">
-              <div class="work-media" style="background:linear-gradient(135deg,#1B4D3E,#2D6B55)"><div class="glow"></div></div>
-              <p class="work-meta">02 · Automazione & processi</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Processi che scorrono</span></h3>
-              <p class="work-body">Pratiche doganali, fatture e DDT, ordini cartacei, automazione di stabilimento via OPC UA / MQTT / Modbus.</p>
-              <ul class="work-list">
-                <li>Pratiche e documenti doganali</li>
-                <li>Fatture, DDT, ordini cartacei</li>
-                <li>Automazione stabilimento industriale</li>
-                <li>Connessione macchinari e sensori</li>
-              </ul>
-            </article>
-            <article class="work-card">
-              <div class="work-media" style="background:linear-gradient(135deg,#2D6B55,#3E8A6C)"><div class="glow"></div></div>
-              <p class="work-meta">03 · Intelligence & previsioni</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Vedere avanti</span></h3>
-              <p class="work-body">Modellazione matematica, scenari probabilistici, dashboard predittive. Numeri per decidere, non per archiviare.</p>
-              <ul class="work-list">
-                <li>Modellazione e forecasting</li>
-                <li>Scenari probabilistici</li>
-                <li>Dashboard predittive</li>
-                <li>Alert su soglie e anomalie</li>
-              </ul>
-            </article>
-            <article class="work-card">
-              <div class="work-media" style="background:linear-gradient(135deg,#0F3529,#34D399)"><div class="glow"></div></div>
-              <p class="work-meta">04 · AI avanzata & e-commerce</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">AI sul prodotto</span></h3>
-              <p class="work-body">Raccomandazioni, suite e-commerce, agenti, computer vision per controllo qualità e contenuti prodotto.</p>
-              <ul class="work-list">
-                <li>Raccomandazioni e personalizzazione</li>
-                <li>Agenti e automazioni e-commerce</li>
-                <li>Computer vision QC</li>
-                <li>Contenuti da foto prodotto</li>
-              </ul>
-            </article>
-            <article class="work-card" style="grid-column:1 / -1; max-width:48rem">
-              <div class="work-media" style="aspect-ratio:21/9;background:linear-gradient(135deg,#050E0B,#1B4D3E 40%,#8FD3B0)"><div class="glow"></div></div>
-              <p class="work-meta">05 · Strategia & governance</p>
-              <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Rotta e responsabilità</span></h3>
-              <p class="work-body">Assessment e roadmap, allineamento EU AI Act, CAIO part-time, formazione del team. L’AI utile è quella che puoi spiegare.</p>
-              <ul class="work-list">
-                <li>Assessment e roadmap AI</li>
-                <li>Governance e EU AI Act</li>
-                <li>CAIO part-time / advisory</li>
-                <li>Formazione operativa</li>
-              </ul>
-            </article>
-          </div>
-          <div class="centered-cta">
-            <a class="pill pill-dark" href="#contatti"><span class="label">Raccontaci il problema</span><span class="dot"></span></a>
+          <div class="capabilities">
+            <p><b>Integrazioni</b> Portali, API, gestionali, macchinari e sistemi di raccolta dati.</p>
+            <p><b>Moda ed e-commerce</b> Contenuti da foto prodotto e suggerimenti personalizzati.</p>
+            <p><b>Strategia e formazione</b> Analisi dei processi, governance AI, affiancamento e formazione del team.</p>
           </div>
         </section>
 
@@ -329,7 +174,7 @@
               <span class="kicker">Clienti & casi reali</span>
               <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Chi ci ha già<br>aperto la porta.</h2>
             </div>
-            <p class="aside">Aziende reali che hanno scelto di portare l’AI nei propri processi.</p>
+            <p class="aside">Due realtà dell’agroalimentare pugliese.</p>
           </header>
           <div class="work-grid">
             <article class="work-card interactive" data-vignette="dairy">
@@ -344,27 +189,6 @@
               <h3 class="work-title"><span class="title-arrow"></span><span class="title-text">Taralloro</span></h3>
               <p class="work-body">Pastificio Di Bari Tarall’Oro s.r.l., Sammichele di Bari (BA). Pasta artigianale trafilata al bronzo e prodotti da forno, con impianti di produzione/confezionamento e stoccaggio. Certificazioni IFS, BRC, ISO 14001 e altre.</p>
             </article>
-          </div>
-        </section>
-
-        <!-- PROCESS PINNED -->
-        <section class="section section-process" id="processo" data-bg="dark">
-          <div class="process-sticky">
-            <div class="process-frame" id="process-frame">
-              <canvas id="process-canvas" width="1400" height="720" style="width:100%;height:100%;display:block"></canvas>
-              <div class="process-labels" id="process-labels">
-                <span data-step="0">Input</span>
-                <span data-step="1">Visione AI</span>
-                <span data-step="2">Documenti</span>
-                <span data-step="3">Workflow</span>
-                <span data-step="4">Revisione umana</span>
-                <span data-step="5">Output</span>
-              </div>
-            </div>
-            <div class="process-copy">
-              <h2 id="process-title">Dal caos della giornata</h2>
-              <p id="process-desc">Documenti, pacchi, immagini e ordini entrano nel flusso. Lo scroll mostra come li trasformiamo.</p>
-            </div>
           </div>
         </section>
 
@@ -391,21 +215,21 @@
             <div class="method-step">
               <span class="num">01</span>
               <div>
-                <h3>Dimmi il problema</h3>
+                <h3>Ascolto</h3>
                 <p>Raccontaci la tua giornata: dove si perde tempo, dove si rompe il flusso, cosa vorresti vedere sistemato per primo.</p>
               </div>
             </div>
             <div class="method-step">
               <span class="num">02</span>
               <div>
-                <h3>Eccolo risolto</h3>
+                <h3>Prova sul campo</h3>
                 <p>Costruiamo e consegniamo la prima soluzione concreta — gratis come prova, sui tuoi dati e processi reali.</p>
               </div>
             </div>
             <div class="method-step">
               <span class="num">03</span>
               <div>
-                <h3>Questo è il prezzo</h3>
+                <h3>Preventivo</h3>
                 <p>Se ti piace e funziona, ti diciamo il prezzo per estenderla. Trasparente, confrontabile, senza consulenze a vuoto.</p>
               </div>
             </div>
@@ -427,75 +251,10 @@
         </section>
 
         <!-- CHI SIAMO -->
-        <section class="section" id="chi-siamo" data-bg="dark">
-          <header class="section-head">
-            <div>
-              <span class="kicker">Chi siamo</span>
-              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Fondatori e<br>squadra esperta.</h2>
-            </div>
-            <p class="aside">Leadership sull’adozione AI e un team di ingegneri esperti — dalla lettura del problema alla messa in produzione.</p>
-          </header>
-          <div class="founders">
-            <article class="founder">
-              <div class="founder-avatar" aria-hidden="true">PL</div>
-              <h3>Piergiuseppe Liuzzi</h3>
-              <p class="role">Co-fondatore · AI Research</p>
-              <p>Dottorato in machine learning clinico, lavoro con EEG e segnali biomedici, pubblicazioni peer-reviewed su AI generativa. Porta competenza da ricerca dentro processi industriali e d’ufficio.</p>
-            </article>
-            <article class="founder">
-              <div class="founder-avatar" aria-hidden="true">AM</div>
-              <h3>Andrea Mannini</h3>
-              <p class="role">Co-fondatore</p>
-              <p>Co-fondatore di Intelligenza Artigianale. Guida le imprese nell’adozione dell’AI: ascolta il problema operativo, allinea priorità e accompagna il percorso fino al deployment in azienda.</p>
-            </article>
-          </div>
-          <p class="team-note">Dietro di loro, un team esperto di ingegneri, designer e specialisti di processo — per portare le soluzioni dalla demo al turno di lavoro.</p>
-        </section>
-
-        <!-- DEMO / ASSISTENTE -->
-        <section class="section" id="demo" data-bg="dark">
-          <div class="band-dark" style="background:var(--grad)">
-            <span class="kicker" style="color:var(--paper)">Demo interattiva</span>
-            <h2 class="big-title" style="font-size:clamp(1.8rem,4.5vw,3.5rem);max-width:16em">Raccontaci la tua giornata.</h2>
-            <p style="max-width:34em;margin:1.25rem 0 0;opacity:.9;line-height:1.45">Compila il modulo sotto: prepariamo un messaggio WhatsApp (o SMS) già pronto. Nessun chatbot finto — una conversazione vera con noi.</p>
-          </div>
-        </section>
-
-        <!-- SETTORI -->
-        <section class="section section-light" id="settori" data-bg="light">
-          <header class="section-head">
-            <div>
-              <span class="kicker">Settori</span>
-              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4rem)">Dove entriamo<br>in fabbrica e in ufficio.</h2>
-            </div>
-          </header>
-          <div class="sector-grid">
-            <article class="sector"><h3>Manifatturiero</h3><p>Qualità, tracciabilità, pianificazione e AI di linea.</p></article>
-            <article class="sector"><h3>Logistica & dogane</h3><p>Documenti, flotte, pratiche e tempi di attraversamento.</p></article>
-            <article class="sector"><h3>Agroalimentare</h3><p>Visione, lotti, cold chain e processi documentali.</p></article>
-            <article class="sector"><h3>Moda & e-commerce</h3><p>Contenuti prodotto, raccomandazioni, cataloghi.</p></article>
-            <article class="sector"><h3>Servizi professionali</h3><p>Back-office, agenti e automazione delle pratiche.</p></article>
-          </div>
-        </section>
-
-        <!-- TUNNEL / STATEMENT -->
-        <section class="section-tunnel" id="tunnel" data-bg="dark">
-          <div class="tunnel-sticky">
-            <div class="tunnel-visual" id="tunnel-visual"></div>
-            <div class="tunnel-rings" aria-hidden="true">
-              <i style="--i:0"></i><i style="--i:1"></i><i style="--i:2"></i><i style="--i:3"></i><i style="--i:4"></i>
-            </div>
-            <p class="tunnel-statement">Dal problema<br>alla soluzione.<br>Poi il prezzo.</p>
-          </div>
-        </section>
-
-        <!-- CTA -->
-        <section class="section section-cta" id="parliamone" data-bg="dark">
-          <p class="eyebrow">Hai un problema concreto?</p>
-          <a class="giant-link" href="#contatti">Dimmi il problema.</a>
-          <div class="continue-pill" aria-hidden="true">
-            <div class="loop"><span><em>Continua a scorrere</em><em>Continua a scorrere</em></span></div>
-          </div>
+        <section class="section section-light" id="chi-siamo" data-bg="light">
+          <span class="kicker">I fondatori</span>
+          <h2 class="big-title">Portiamo la ricerca dove si lavora, dal banco di prova alla fabbrica.</h2>
+          <p>Piergiuseppe Liuzzi <span aria-hidden="true">/</span> Andrea Mannini</p>
         </section>
 
         <!-- CONTATTI -->
@@ -505,14 +264,13 @@
               <span class="kicker">Contatti</span>
               <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Raccontaci<br>la tua giornata.</h2>
             </div>
-            <p class="aside">Firenze · Solo WhatsApp o SMS, niente chiamate · +39 338 227 4066</p>
+            <p class="aside">Firenze · Solo WhatsApp o SMS, niente chiamate</p>
           </header>
           <div class="contact-layout">
             <div class="contact-card">
               <p>Scrivici su WhatsApp o SMS. Descrivi il problema in due righe: ti rispondiamo noi, di persona.</p>
               <p><a class="wa" href="https://wa.me/393382274066" target="_blank" rel="noopener noreferrer">WhatsApp +39 338 227 4066</a></p>
               <p><a class="wa" href="sms:+393382274066">SMS +39 338 227 4066</a></p>
-              <p class="channel-note">Primo problema risolto gratis come prova.</p>
             </div>
             <form class="form-grid interactive" id="day-form" novalidate>
               <div class="field">
@@ -553,12 +311,10 @@
         <div class="footer-top">
           <div class="footer-brand">
             <a class="wordmark" href="#inizio" style="mix-blend-mode:normal;color:var(--paper)">Intelligenza Artigianale<span>Firenze</span></a>
-            <p class="claim">Dimmi il problema. Eccolo risolto. Questo è il prezzo.</p>
           </div>
           <div class="footer-col">
             <h4>Sezioni</h4>
             <a href="#soluzioni">Soluzioni</a>
-            <a href="#prodotti">Prodotti</a>
             <a href="#casi">Casi</a>
             <a href="#metodo">Metodo</a>
             <a href="#chi-siamo">Chi siamo</a>
@@ -579,15 +335,6 @@
         </div>
       </footer>
 
-      <div class="scroll-nav" data-bg="dark">
-        <p>Continua a scorrere</p>
-        <a href="#contatti">Contatti</a>
-        <div class="scroll-progress-line" aria-hidden="true">
-          <span style="left:0">+</span>
-          <span style="left:50%">+</span>
-          <span style="left:100%">+</span>
-        </div>
-      </div>
     </div>
   </div>
 

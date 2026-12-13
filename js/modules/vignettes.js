@@ -1,17 +1,5 @@
 /** Small looping Canvas2D vignettes for solution/client cards. */
 
-const COLORS = {
-  deep: "#050E0B",
-  bg1: "#071A14",
-  bg2: "#0F3529",
-  g1: "#1B4D3E",
-  g2: "#2D6B55",
-  g3: "#3E8A6C",
-  mint: "#8FD3B0",
-  emerald: "#34D399",
-  paper: "#F4F8F6",
-};
-
 function prep(canvas) {
   const dpr = Math.min(1.5, window.devicePixelRatio || 1);
   const rect = canvas.getBoundingClientRect();
@@ -25,163 +13,125 @@ function prep(canvas) {
   return { ctx, w, h, dpr };
 }
 
+// All four drawings share a 600 × 300 coordinate system.
+const copper = "#E69462", mint = "#8FD3B0", paper = "#F5F2EA";
+function path(ctx, points, color = mint, width = 2) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = width;
+  ctx.beginPath();
+  points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+  ctx.stroke();
+}
+function circle(ctx, x, y, radius, color) {
+  ctx.beginPath();
+  ctx.arc(x, y, radius, 0, Math.PI * 2);
+  ctx.fillStyle = color;
+  ctx.fill();
+}
 const drawers = {
-  data(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.bg1;
-    ctx.fillRect(0, 0, w, h);
-    const cols = 6;
-    const rows = 4;
-    for (let i = 0; i < cols; i++) {
-      for (let j = 0; j < rows; j++) {
-        const x = ((i + 0.5) / cols) * w;
-        const y = ((j + 0.55) / rows) * h;
-        const hh = h * 0.12 * (0.4 + 0.6 * Math.abs(Math.sin(t * 1.4 + i * 0.7 + j)));
-        ctx.fillStyle = j % 2 ? COLORS.mint : COLORS.emerald;
-        ctx.globalAlpha = 0.55;
-        ctx.fillRect(x - w * 0.04, y - hh, w * 0.08, hh);
-      }
-    }
-    ctx.globalAlpha = 1;
-    ctx.strokeStyle = COLORS.mint;
-    ctx.globalAlpha = 0.35;
+  vision(ctx, t) {
+    ctx.fillStyle = "#32594d";
+    ctx.fillRect(85, 208, 430, 32);
+    for (let i = 0; i < 13; i++) circle(ctx, 102+i*33, 224, 10, "#0b2018");
+    ctx.fillStyle = paper;
+    ctx.fillRect(264, 40, 72, 39);
+    ctx.fillStyle = "#4b7867";
+    ctx.fillRect(275, 79, 50, 25);
+    ctx.fillStyle = copper;
+    ctx.fillRect(275, 92, 50, 4);
+    circle(ctx, 323, 52, 4, "#19805b");
+    ctx.fillStyle = "#34d39923";
     ctx.beginPath();
-    for (let i = 0; i < 40; i++) {
-      const x = (i / 39) * w;
-      const y = h * 0.35 + Math.sin(t * 2 + i * 0.25) * h * 0.08;
-      i ? ctx.lineTo(x, y) : ctx.moveTo(x, y);
-    }
-    ctx.stroke();
-    ctx.globalAlpha = 1;
-  },
-
-  vision(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.deep;
-    ctx.fillRect(0, 0, w, h);
-    // fake camera frames
-    for (let i = 0; i < 5; i++) {
-      const x = w * (0.12 + i * 0.16);
-      const y = h * (0.25 + Math.sin(t + i) * 0.05);
-      ctx.strokeStyle = COLORS.g3;
-      ctx.strokeRect(x, y, w * 0.12, h * 0.22);
-      if (Math.sin(t * 3 + i) > 0.2) {
-        ctx.strokeStyle = COLORS.emerald;
-        ctx.lineWidth = 2;
-        ctx.strokeRect(x + 4, y + 8, w * 0.08, h * 0.1);
-        ctx.lineWidth = 1;
+    ctx.moveTo(278,104); ctx.lineTo(322,104); ctx.lineTo(365,208); ctx.lineTo(235,208);
+    ctx.fill();
+    for (let i = 0; i < 4; i++) {
+      const x = 70 + (i*125 + t*70) % 500;
+      ctx.globalAlpha = Math.min(1, (x-70)/60,(570-x)/60);
+      ctx.fillStyle = mint;
+      ctx.fillRect(x-31,153,62,54);
+      ctx.fillStyle = "#285047";
+      ctx.fillRect(x-29,155,58,50);
+      if (i===1) path(ctx,[[x-12,154],[x,166],[x-8,174],[x+5,186]],copper,4);
+      if (Math.abs(x-300)<49) {
+        ctx.strokeStyle = i===1 ? copper : "#34D399";
+        ctx.lineWidth = 3;
+        ctx.strokeRect(x-40,142,80,74);
       }
     }
-    const scan = ((t * 80) % h);
-    ctx.fillStyle = "rgba(52,211,153,0.15)";
-    ctx.fillRect(0, scan, w, 3);
-  },
-
-  docs(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.bg2;
-    ctx.fillRect(0, 0, w, h);
-    for (let i = 0; i < 8; i++) {
-      const y = h * 0.15 + i * h * 0.09;
-      const open = Math.max(0, Math.sin(t * 1.5 - i * 0.35));
-      ctx.fillStyle = COLORS.paper;
-      ctx.globalAlpha = 0.85;
-      ctx.fillRect(w * 0.12, y, w * (0.35 + open * 0.35), h * 0.045);
-      ctx.fillStyle = COLORS.mint;
-      ctx.globalAlpha = 0.5 + open * 0.5;
-      ctx.fillRect(w * 0.55, y, w * 0.28 * open, h * 0.045);
-    }
     ctx.globalAlpha = 1;
+    path(ctx,[[300,104],[300,207]],"#34d399",2);
   },
-
-  agent(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.bg1;
-    ctx.fillRect(0, 0, w, h);
-    const nodes = [
-      [0.2, 0.3], [0.5, 0.2], [0.75, 0.35], [0.35, 0.65], [0.65, 0.7],
-    ];
-    ctx.strokeStyle = COLORS.mint;
-    ctx.globalAlpha = 0.4;
-    for (let i = 0; i < nodes.length - 1; i++) {
-      ctx.beginPath();
-      ctx.moveTo(nodes[i][0] * w, nodes[i][1] * h);
-      ctx.lineTo(nodes[i + 1][0] * w, nodes[i + 1][1] * h);
-      ctx.stroke();
+  data(ctx, t) {
+    for (let i=0; i<5; i++) path(ctx, [[64,57+i*46],[536,57+i*46]],"#275043",1);
+    const history = [[64,215],[106,168],[148,195],[190,140],[232,159],[274,123]];
+    path(ctx, history, paper, 4);
+    for (const [direction, color] of [[1,mint],[-1,copper]]) {
+      const forecast = [[274,123],[320,149],[365,127-direction*17],[415,131-direction*36],[465,142-direction*46],[530,131-direction*(73+10*Math.sin(t))]];
+      ctx.setLineDash([6,5]);
+      path(ctx,forecast,color,3);
+      ctx.setLineDash([]);
+      circle(ctx,...forecast.at(-1),7,color);
     }
-    ctx.globalAlpha = 1;
-    nodes.forEach(([nx, ny], i) => {
-      const pulse = 0.6 + 0.4 * Math.sin(t * 3 + i);
-      ctx.fillStyle = i === Math.floor(t * 2) % nodes.length ? COLORS.emerald : COLORS.g2;
-      ctx.beginPath();
-      ctx.arc(nx * w, ny * h, 8 * pulse, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    circle(ctx,274,123,7,paper);
   },
-
-  fleet(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.deep;
-    ctx.fillRect(0, 0, w, h);
-    ctx.strokeStyle = "rgba(143,211,176,0.2)";
-    for (let i = 0; i < 6; i++) {
-      ctx.beginPath();
-      ctx.moveTo(0, (i / 5) * h);
-      ctx.lineTo(w, (i / 5) * h);
-      ctx.stroke();
+  docs(ctx, t) {
+    for(const x of [126,319]) {
+      ctx.fillStyle=paper;
+      ctx.fillRect(x,43,155,214);
+      ctx.fillStyle="#295346";
+      ctx.fillRect(x+17,62,60,10);
+      for(let j=0;j<7;j++){
+        const y=100+19*j;
+        ctx.fillStyle=j===4 ? "#b86234":"#97b6a8";
+        ctx.fillRect(x+17,y,58,6);
+        ctx.fillRect(x+99,y,j===4 && x===126?19:36,6);
+      }
     }
-    for (let i = 0; i < 4; i++) {
-      const x = ((t * 0.15 + i * 0.22) % 1.2) * w - w * 0.1;
-      const y = h * (0.25 + (i % 3) * 0.2);
-      ctx.fillStyle = COLORS.g3;
-      ctx.fillRect(x, y, w * 0.12, h * 0.06);
-      ctx.fillStyle = COLORS.emerald;
-      ctx.fillRect(x + w * 0.09, y + 2, w * 0.02, h * 0.02);
-    }
+    const y=166 - Math.max(0, Math.cos(t*2))*76;
+    ctx.strokeStyle=y>165?copper:"#34D399";
+    ctx.lineWidth=3;
+    ctx.strokeRect(111,y,378,25);
   },
-
-  factory(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.bg1;
-    ctx.fillRect(0, 0, w, h);
-    const cx = w * 0.5;
-    const cy = h * 0.55;
-    ctx.strokeStyle = COLORS.mint;
-    ctx.lineWidth = 2;
-    for (let i = 0; i < 3; i++) {
-      const r = h * (0.12 + i * 0.1);
-      ctx.beginPath();
-      ctx.arc(cx, cy, r, t + i, t + i + Math.PI * 1.2);
-      ctx.stroke();
-    }
-    ctx.lineWidth = 1;
-    ctx.fillStyle = COLORS.emerald;
-    ctx.globalAlpha = 0.7;
-    for (let i = 0; i < 12; i++) {
-      const a = t * 2 + (i / 12) * Math.PI * 2;
-      ctx.fillRect(cx + Math.cos(a) * h * 0.28 - 2, cy + Math.sin(a) * h * 0.18 - 2, 4, 4);
-    }
-    ctx.globalAlpha = 1;
+  fleet(ctx, t) {
+    const route=[[72,210],[148,210],[148,113],[262,113],[262,203],[419,203],[419,83],[525,83]];
+    path(ctx,[[70,70],[350,70],[350,240]],"#32574a");
+    path(ctx,[[85,155],[487,155],[487,255]],"#32574a");
+    path(ctx,route,mint,4);
+    circle(ctx,72,210,10,paper);
+    circle(ctx,525,83,10,copper);
+    const segment=(t*.9)%7, i=Math.floor(segment), f=segment-i;
+    const [x,y]=route[i], [u,v]=route[i+1];
+    ctx.translate(x+(u-x)*f,y+(v-y)*f);
+    ctx.rotate(Math.atan2(v-y,u-x));
+    ctx.fillStyle=paper;
+    ctx.fillRect(-21,-11,28,22);
+    ctx.fillStyle=copper;
+    ctx.fillRect(10,-10,12,20);
   },
-
   dairy(ctx, w, h, t) {
     ctx.fillStyle = "#0a1f18";
     ctx.fillRect(0, 0, w, h);
-    ctx.fillStyle = COLORS.paper;
+    ctx.fillStyle = paper;
     ctx.globalAlpha = 0.9;
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.55, w * 0.22, h * 0.16, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 0.35;
-    ctx.fillStyle = COLORS.mint;
+    ctx.fillStyle = mint;
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.5 + Math.sin(t) * 4, w * 0.12, h * 0.08, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = COLORS.emerald;
+    ctx.strokeStyle = "#34D399";
     ctx.strokeRect(w * 0.18, h * 0.2, w * 0.64, h * 0.58);
   },
 
   pasta(ctx, w, h, t) {
-    ctx.fillStyle = COLORS.bg2;
+    ctx.fillStyle = "#0F3529";
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 10; i++) {
       const x = ((i * 0.1 + t * 0.05) % 1) * w;
-      ctx.strokeStyle = i % 2 ? COLORS.mint : COLORS.g3;
+      ctx.strokeStyle = i % 2 ? mint : "#3E8A6C";
       ctx.beginPath();
       ctx.moveTo(x, h * 0.2);
       ctx.bezierCurveTo(x + 20, h * 0.4, x - 20, h * 0.6, x, h * 0.8);
@@ -221,7 +171,18 @@ export function initVignettes() {
     const t = (now - t0) / 1000;
     for (const item of items) {
       const { ctx, w, h } = prep(item.canvas);
-      item.draw(ctx, w, h, t);
+      const bounds = item.canvas.getBoundingClientRect();
+      if (bounds.bottom < 0 || bounds.top > innerHeight) continue;
+      if (item.card.closest("#soluzioni")) {
+        ctx.save();
+        ctx.scale(w / 600, h / 300);
+        ctx.fillStyle = "#0b251d";
+        ctx.fillRect(0, 0, 600, 300);
+        item.draw(ctx, t);
+        ctx.restore();
+      } else {
+        item.draw(ctx, w, h, t);
+      }
     }
     requestAnimationFrame(tick);
   };

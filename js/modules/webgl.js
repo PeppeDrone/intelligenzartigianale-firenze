@@ -1,383 +1,256 @@
-/** Fixed full-screen Three.js stage: hero physics pile + mouse interaction. */
+/** Exploded view of a machine-vision module. The optical axis is local Y. */
+import * as T from "../../vendor/three/three.module.js";
 
-import * as THREE from "../../vendor/three/three.module.js";
-
-const PALETTE = [
-  0x0f3529, 0x1b4d3e, 0x2d6b55, 0x3e8a6c, 0xf4f8f6, 0x050e0b, 0x8fd3b0,
-];
-
-function createDocMesh(mat) {
-  const g = new THREE.BoxGeometry(0.22, 0.28, 0.02);
-  return new THREE.Mesh(g, mat);
-}
-function createBoxMesh(mat) {
-  const g = new THREE.BoxGeometry(0.2, 0.16, 0.16);
-  return new THREE.Mesh(g, mat);
-}
-function createLensMesh(mat) {
-  const g = new THREE.CylinderGeometry(0.08, 0.1, 0.06, 16);
-  const m = new THREE.Mesh(g, mat);
-  m.rotation.x = Math.PI / 2;
-  return m;
-}
-function createGearMesh(mat) {
-  const g = new THREE.TorusGeometry(0.09, 0.03, 8, 12);
-  return new THREE.Mesh(g, mat);
-}
-function createJackMesh(mat) {
-  const group = new THREE.Group();
-  const arm = new THREE.BoxGeometry(0.28, 0.06, 0.06);
-  const a = new THREE.Mesh(arm, mat);
-  const b = new THREE.Mesh(arm, mat);
-  b.rotation.z = Math.PI / 2;
-  const c = new THREE.Mesh(arm, mat);
-  c.rotation.y = Math.PI / 2;
-  group.add(a, b, c);
-  return group;
-}
-
-export async function initWebGL({ canvas, reducedMotion = false } = {}) {
-  if (!canvas) return null;
-
-  let renderer;
-  try {
-    renderer = new THREE.WebGLRenderer({
-      canvas,
-      antialias: true,
-      alpha: true,
-      powerPreference: "high-performance",
-    });
-  } catch {
-    document.documentElement.classList.add("no-webgl");
-    return null;
-  }
-
-  if (!renderer.capabilities.isWebGL2 && !renderer.getContext()) {
-    document.documentElement.classList.add("no-webgl");
-    return null;
-  }
-
-  const isMobile =
-    window.innerWidth < 812 ||
-    (() => {
-      try {
-        return window.matchMedia("(pointer: coarse)").matches;
-      } catch {
-        return false;
-      }
-    })();
-  const dprCap = isMobile ? 1.25 : 1.5;
-  const dpr = Math.min(dprCap, window.devicePixelRatio || 1);
-  renderer.setPixelRatio(dpr);
-  renderer.setSize(window.innerWidth, window.innerHeight, false);
-  renderer.setClearColor(0x000000, 0);
-  renderer.outputColorSpace = THREE.SRGBColorSpace;
-
-  const scene = new THREE.Scene();
-  const camera = new THREE.PerspectiveCamera(
-    40,
-    window.innerWidth / window.innerHeight,
-    0.1,
-    100
-  );
-  camera.position.set(0, 0, 4.2);
-
-  // Lights
-  const amb = new THREE.AmbientLight(0xa8e6c8, 0.55);
-  scene.add(amb);
-  const key = new THREE.DirectionalLight(0xffffff, 1.35);
-  key.position.set(2.5, 3.5, 4);
-  scene.add(key);
-  const rim = new THREE.DirectionalLight(0x34d399, 0.85);
-  rim.position.set(-3, 1, -2);
-  scene.add(rim);
-  const fill = new THREE.PointLight(0x8fd3b0, 1.2, 8);
-  fill.position.set(0, 0.4, 2);
-  scene.add(fill);
-
-  // Hero group — clipped conceptually to hero stage via camera framing
-  const heroGroup = new THREE.Group();
-  scene.add(heroGroup);
-
-  const bodies = [];
-  const count = window.innerWidth < 812 ? 22 : 42;
-  const makers = [createDocMesh, createBoxMesh, createLensMesh, createGearMesh, createJackMesh];
-
-  for (let i = 0; i < count; i++) {
-    const color = PALETTE[i % PALETTE.length];
-    const mat = new THREE.MeshStandardMaterial({
-      color,
-      metalness: color === 0xf4f8f6 ? 0.05 : 0.45,
-      roughness: color === 0xf4f8f6 ? 0.55 : 0.28,
-    });
-    const mesh = makers[i % makers.length](mat);
-    const pos = new THREE.Vector3(
-      (Math.random() - 0.5) * 2.2,
-      (Math.random() - 0.5) * 1.4,
-      (Math.random() - 0.5) * 1.2
-    );
-    mesh.position.copy(pos);
-    mesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, 0);
-    heroGroup.add(mesh);
-    bodies.push({
-      mesh,
-      vel: new THREE.Vector3(
-        (Math.random() - 0.5) * 0.4,
-        (Math.random() - 0.5) * 0.4,
-        (Math.random() - 0.5) * 0.2
-      ),
-      spin: new THREE.Vector3(
-        (Math.random() - 0.5) * 0.8,
-        (Math.random() - 0.5) * 0.8,
-        (Math.random() - 0.5) * 0.8
-      ),
-    });
-  }
-
-  // Soft floor shadow plane
-  const floor = new THREE.Mesh(
-    new THREE.CircleGeometry(2.4, 48),
-    new THREE.MeshBasicMaterial({
-      color: 0x050e0b,
-      transparent: true,
-      opacity: 0.55,
-    })
-  );
-  floor.rotation.x = -Math.PI / 2;
-  floor.position.y = -1.05;
-  heroGroup.add(floor);
-
-  const mouse = new THREE.Vector2(0, 0);
-  const mouseWorld = new THREE.Vector3(0, 0, 0);
-  let pointerActive = false;
-
-  const onMove = (e) => {
-    const x = e.clientX ?? e.touches?.[0]?.clientX;
-    const y = e.clientY ?? e.touches?.[0]?.clientY;
-    if (x == null) return;
-    mouse.x = (x / window.innerWidth) * 2 - 1;
-    mouse.y = -(y / window.innerHeight) * 2 + 1;
-    pointerActive = true;
-  };
-  window.addEventListener("pointermove", onMove, { passive: true });
-
-  const ambient = document.getElementById("ambient-dot");
-
-  const resize = () => {
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    const mobile =
-      w < 812 ||
-      (() => {
-        try {
-          return window.matchMedia("(pointer: coarse)").matches;
-        } catch {
-          return false;
-        }
-      })();
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
-    renderer.setPixelRatio(Math.min(mobile ? 1.25 : 1.5, devicePixelRatio || 1));
-    renderer.setSize(w, h, false);
-  };
-  window.addEventListener("resize", resize);
-
-  // Map hero stage DOM rect → scale hero group visibility / camera framing
-  let heroVisible = 1;
-  let scrollProgress = 0;
-
-  let heroRect = { x: 0, y: 0, w: 0, h: 0, valid: false };
-
-  const updateHeroLayout = () => {
-    const stage = document.getElementById("hero-stage");
-    if (!stage) return;
-    const r = stage.getBoundingClientRect();
-    const vh = window.innerHeight;
-    const vw = window.innerWidth;
-    const dpr = renderer.getPixelRatio();
-
-    heroRect = {
-      x: Math.floor(r.left * dpr),
-      y: Math.floor((vh - r.bottom) * dpr),
-      w: Math.floor(r.width * dpr),
-      h: Math.floor(r.height * dpr),
-      valid: r.width > 8 && r.height > 8 && r.bottom > 0 && r.top < vh,
-    };
-
-    // Fade/scale as we scroll past hero
-    const centerY = r.top + r.height * 0.5;
-    heroVisible = THREE.MathUtils.clamp(
-      1 - Math.abs(centerY - vh * 0.55) / (vh * 0.9),
-      0,
-      1
-    );
-    heroGroup.visible = heroVisible > 0.05 && heroRect.valid;
-    heroGroup.scale.setScalar(0.95 + heroVisible * 0.15);
-
-    // Keep pile framed inside the stage window
-    const expand = THREE.MathUtils.clamp(-r.top / (vh * 0.8), 0, 1);
-    camera.position.z = 3.6 - expand * 0.45;
-    camera.position.x = ((r.left + r.width / 2) / vw - 0.5) * -0.15;
-    camera.position.y = ((r.top + r.height / 2) / vh - 0.5) * 0.35;
-    heroGroup.position.set(0, 0, 0);
-  };
-
-  const bounce = 0.8;
-  const attract = 0.35;
-  const mouseForce = 0.12;
-  const mouseRadius = 0.55;
-
-  const stepPhysics = (dt) => {
-    if (reducedMotion) return;
-    mouseWorld.set(mouse.x * 1.8, mouse.y * 1.1, 0);
-
-    for (let i = 0; i < bodies.length; i++) {
-      const b = bodies[i];
-      // pull to center
-      b.vel.x += -b.mesh.position.x * attract * dt;
-      b.vel.y += -b.mesh.position.y * attract * dt;
-      b.vel.z += -b.mesh.position.z * attract * dt * 0.6;
-
-      if (pointerActive && heroVisible > 0.4) {
-        const d = b.mesh.position.distanceTo(mouseWorld);
-        if (d < mouseRadius && d > 0.001) {
-          const f = ((mouseRadius - d) / mouseRadius) * mouseForce;
-          b.vel.add(
-            b.mesh.position.clone().sub(mouseWorld).normalize().multiplyScalar(f)
-          );
-          if (ambient) ambient.classList.add("is-active");
-        }
-      }
-
-      b.vel.multiplyScalar(Math.exp(-1.6 * dt));
-      b.mesh.position.addScaledVector(b.vel, dt * 60 * 0.016);
-
-      // soft bounds
-      ["x", "y", "z"].forEach((axis) => {
-        const lim = axis === "z" ? 1.1 : axis === "x" ? 1.6 : 1.0;
-        if (b.mesh.position[axis] > lim) {
-          b.mesh.position[axis] = lim;
-          b.vel[axis] *= -bounce;
-        } else if (b.mesh.position[axis] < -lim) {
-          b.mesh.position[axis] = -lim;
-          b.vel[axis] *= -bounce;
-        }
-      });
-
-      b.mesh.rotation.x += b.spin.x * dt;
-      b.mesh.rotation.y += b.spin.y * dt;
+function circuitTexture() {
+  const c = document.createElement("canvas");
+  c.width = 1024;
+  c.height = 768;
+  const g = c.getContext("2d");
+  g.fillStyle = "#126049";
+  g.fillRect(0, 0, c.width, c.height);
+  g.translate(512, 384);
+  for (let side = 0; side < 4; side++) {
+    g.rotate(Math.PI / 2);
+    for (let i = -10; i <= 10; i++) {
+      const x = i * 14;
+      const end = (side % 2 ? 427 : 318) - (i % 3) * 13;
+      g.strokeStyle = i % 4 ? "#5dba93" : "#f3ae74";
+      g.lineWidth = 3;
+      g.beginPath();
+      g.moveTo(x, 90);
+      g.lineTo(x, 156);
+      g.lineTo(x * 1.65, 156 + Math.abs(x * .65));
+      g.lineTo(x * 1.65, end);
+      g.stroke();
+      g.fillStyle = "#f4bc82";
+      g.fillRect(x * 1.65 - 4, end - 4, 8, 8);
+      g.fillRect(x - 4, 115, 8, 24);
     }
+  }
+  g.fillStyle = "#f5f2ea";
+  g.font = "bold 28px monospace";
+  g.fillText("IA  /  01", -359, 346);
+  g.strokeStyle = "#d1e8c1";
+  g.strokeRect(-488, -360, 976, 720);
+  const texture = new T.CanvasTexture(c);
+  texture.colorSpace = T.SRGBColorSpace;
+  texture.anisotropy = 4;
+  return texture;
+}
 
-    // naive collisions
-    for (let i = 0; i < bodies.length; i++) {
-      for (let j = i + 1; j < bodies.length; j++) {
-        const a = bodies[i];
-        const b = bodies[j];
-        const delta = a.mesh.position.clone().sub(b.mesh.position);
-        const dist = delta.length();
-        const min = 0.28;
-        if (dist < min && dist > 0.0001) {
-          const n = delta.multiplyScalar(1 / dist);
-          const overlap = (min - dist) * 0.5;
-          a.mesh.position.addScaledVector(n, overlap);
-          b.mesh.position.addScaledVector(n, -overlap);
-          const rv = a.vel.clone().sub(b.vel);
-          const vn = rv.dot(n);
-          if (vn < 0) {
-            a.vel.addScaledVector(n, -vn * bounce * 0.5);
-            b.vel.addScaledVector(n, vn * bounce * 0.5);
-          }
-        }
+function buildModule(scene) {
+  const material = (color, shine = 35, specular = 0x777777) =>
+    new T.MeshPhongMaterial({ color, shininess: shine, specular });
+  const graphite = material(0x243330), black = material(0x101918);
+  const alloy = material(0x9caea5, 65), ivory = material(0xe4ebe2, 55);
+  const copper = material(0xc9784a, 36, 0xffc899), gold = material(0xffc783);
+  const board = material(0x16604c), rubber = material(0x08100f, 4, 0x090909);
+  const light = new T.MeshBasicMaterial({ color: 0x42ffb2 });
+  const base = new T.Group(), pcb = new T.Group(), lid = new T.Group(), lens = new T.Group();
+  scene.add(base, pcb, lid, lens);
+  function put(parent, geo, mat, x, y, z) {
+    const m = new T.Mesh(geo, mat);
+    m.position.set(x, y, z);
+    parent.add(m);
+    return m;
+  }
+  const cube = new T.BoxGeometry();
+  function box(group, mat, w, h, d, x, y, z) {
+    const mesh = put(group, cube, mat, x, y, z);
+    mesh.scale.set(w, h, d);
+    return mesh;
+  }
+  const round = new T.CylinderGeometry(1, 1, 1, 64);
+  function disk(group, mat, r, h, y, x = 0, z = 0) {
+    const mesh = put(group, round, mat, x, y, z);
+    mesh.scale.set(r, h, r);
+    return mesh;
+  }
+  function plate(group, mat, width, height, depth, y) {
+    const w = width / 2, d = depth / 2, r = .14;
+    const profile = new T.Shape();
+    profile.moveTo(-w + r, -d);
+    profile.lineTo(w - r, -d);
+    profile.quadraticCurveTo(w, -d, w, -d + r);
+    profile.lineTo(w, d - r);
+    profile.quadraticCurveTo(w, d, w - r, d);
+    profile.lineTo(-w + r, d);
+    profile.quadraticCurveTo(-w, d, -w, d - r);
+    profile.lineTo(-w, -d + r);
+    profile.quadraticCurveTo(-w, -d, -w + r, -d);
+    const geo = new T.ExtrudeGeometry(profile, {
+      depth: height, bevelThickness: .018, bevelSize: .018, bevelSegments: 3,
+    });
+    geo.rotateX(-Math.PI / 2);
+    put(group, geo, mat, 0, y, 0);
+  }
+
+  // Machined base, cooling fins, front-panel ports and status lights.
+  plate(base, graphite, 3.2, .4, 2.44, 0);
+  plate(base, alloy, 3.22, .06, 2.46, .42);
+  plate(base, black, 2.96, .05, 2.17, .49);
+  for (let i = -8; i <= 8; i++) {
+    box(base, alloy, .078, .22, 1.98, i * .145, -.12, 0);
+    box(base, black, .032, .23, .065, 1.61, .2, i * .12);
+  }
+  for (const x of [-.98, -.28]) {
+    box(base, alloy, .55, .28, .12, x, .2, 1.22);
+    box(base, rubber, .49, .22, .02, x, .2, 1.29);
+    for (let j = -3; j <= 3; j++) box(base, gold, .025, .04, .02, x + .055*j, .13, 1.305);
+  }
+  for (let i = 0; i < 4; i++) box(base, i === 3 ? copper : light, .075, .05, .02, .72+i*.14, .2, 1.25);
+
+  // The lens, image sensor and board share a common registration axis.
+  plate(pcb, board, 3.06, .07, 2.32, 0);
+  const traces = new T.MeshBasicMaterial({ map: circuitTexture() });
+  put(pcb, new T.PlaneGeometry(2.94, 2.2), traces, 0, .09, 0).rotation.x = -Math.PI / 2;
+  box(pcb, black, .98, .09, .88, 0, .145, 0);
+  box(pcb, gold, .77, .05, .68, 0, .2, 0);
+  box(pcb, material(0x233666, 90), .69, .03, .6, 0, .24, 0);
+  for (const x of [-1.03, 1.03]) {
+    for (const z of [-.5, 0, .5]) {
+      box(pcb, graphite, .49, .09, .33, x, .15, z);
+      for (let i = -3; i <= 3; i++) {
+        box(pcb, gold, .028, .04, .405, x + i * .061, .12, z);
       }
     }
-
-    if (ambient && (!pointerActive || Math.random() > 0.98)) {
-      ambient.classList.remove("is-active");
-    }
-  };
-
-  // Tunnel particles on dark finale (simple, in same scene when scrolled far)
-  const tunnelGroup = new THREE.Group();
-  tunnelGroup.visible = false;
-  scene.add(tunnelGroup);
-  const tunnelMats = new THREE.PointsMaterial({
-    color: 0x34d399,
-    size: 0.035,
-    transparent: true,
-    opacity: 0.7,
-    depthWrite: false,
-  });
-  const tunnelCount = 400;
-  const tunnelPos = new Float32Array(tunnelCount * 3);
-  for (let i = 0; i < tunnelCount; i++) {
-    const a = Math.random() * Math.PI * 2;
-    const r = 0.4 + Math.random() * 1.6;
-    tunnelPos[i * 3] = Math.cos(a) * r;
-    tunnelPos[i * 3 + 1] = Math.sin(a) * r;
-    tunnelPos[i * 3 + 2] = -Math.random() * 12;
   }
-  const tunnelGeo = new THREE.BufferGeometry();
-  tunnelGeo.setAttribute("position", new THREE.BufferAttribute(tunnelPos, 3));
-  const tunnelPts = new THREE.Points(tunnelGeo, tunnelMats);
-  tunnelGroup.add(tunnelPts);
+  for (let i = -5; i <= 5; i++) {
+    box(pcb, ivory, .08, .05, .13, i * .11, .13, -.83);
+    box(pcb, graphite, .08, .05, .13, i * .11, .13, .83);
+  }
+  plate(lid, graphite, 3.17, .29, 2.43, 0);
+  plate(lid, copper, 3.19, .035, 2.45, .29);
+  plate(lid, ivory, 3.21, .14, 2.47, .35);
+  for (const x of [-1.32, 1.32]) {
+    for (const z of [-.93, .93]) {
+      disk(base, copper, .095, .23, .59, x, z);
+      disk(pcb, gold, .117, .02, .102, x, z);
+      disk(pcb, rubber, .059, .023, .11, x, z);
+      disk(lid, graphite, .099, .03, .515, x, z);
+      disk(lid, alloy, .07, .023, .534, x, z);
+      box(lid, black, .1, .01, .02, x, .548, z).rotation.y = .6;
+    }
+  }
+  for (let i = -4; i <= 4; i++) {
+    box(lid, graphite, .24, .012, .038, 1.24, .51, i * .12);
+  }
+  // Inlaid maker's mark.
+  for (const [x,z,w,d,mat] of [[0,0,.18,.18,board],[.21,0,.18,.08,copper],[0,.21,.08,.18,graphite],[.21,.21,.18,.18,graphite]]) {
+    box(lid, mat, w, .012, d, -1.32+x, .51, -.11+z);
+  }
+  disk(lid, black, .94, .08, .55);
+  disk(lid, alloy, .84, .07, .625);
+  disk(lid, rubber, .74, .075, .63);
+  disk(lid, light, .42, .015, .67);
+  disk(lid, black, .39, .02, .68);
 
-  let last = performance.now();
+  // Knurled focus barrel, copper retaining ring and coated front glass.
+  disk(lens, graphite, .74, .18, .09);
+  disk(lens, copper, .79, .09, .21);
+  disk(lens, black, .77, .44, .47);
+  for (let j = 0; j < 72; j++) {
+    const a = j * Math.PI / 36;
+    box(lens, graphite, .034, .34, .05, .775*Math.sin(a), .47, .775*Math.cos(a)).rotation.y = a;
+  }
+  disk(lens, alloy, .785, .024, .698);
+  disk(lens, graphite, .8, .14, .78);
+  disk(lens, copper, .73, .024, .855);
+  disk(lens, rubber, .704, .04, .875);
+  disk(lens, graphite, .615, .024, .902);
+  disk(lens, black, .57, .025, .916);
+  const glass = put(lens, new T.SphereGeometry(.505, 48, 24),
+    material(0x0b443d, 15, 0x9bfff2), 0, .921, 0);
+  glass.scale.y = .22;
+  const rim = new T.TorusGeometry(.512, .009, 8, 64);
+  put(lens, rim, light, 0, .93, 0).rotation.x = Math.PI / 2;
+  const glint = new T.TorusGeometry(.392, .021, 8, 32, 1.4);
+  put(lens, glint, ivory, 0, 1, 0).rotation.x = -Math.PI / 2;
 
-  const render = (now) => {
-    const dt = Math.min(0.05, (now - last) / 1000);
+  return (open) => {
+    base.position.y = -1.32 - open * 1.13;
+    pcb.position.y = base.position.y + .72 + open * .8;
+    lid.position.y = pcb.position.y + .27 + open * 1.04;
+    lens.position.y = lid.position.y + .69 + open * .6;
+  };
+}
+
+export function initWebGL({ canvas, reducedMotion, scroll }) {
+  const stage = canvas.parentElement;
+  const button = document.getElementById("assemble");
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
+  const scene = new T.Scene();
+  const camera = new T.OrthographicCamera(-3, 3, 3, -3, .1, 40);
+  scene.add(new T.HemisphereLight(0xfff9ea, 0x557c70, 1.6));
+  function light(color, power, x, y, z) {
+    const source = new T.DirectionalLight(color, power);
+    source.position.set(x, y, z);
+    scene.add(source);
+  }
+  light(0xfff6e5, 2.1, -3, 5, 3);
+  light(0x86ffcd, 2.8, 2, 2, -3);
+  light(0xffcfad, 1.05, 3, 1, 2);
+  const pose = buildModule(scene);
+  let open = 1, yaw = .63, pitch = .52;
+  let targetYaw = yaw, targetPitch = pitch, scrollAmount = 0;
+  let assembled = false, frame = 0, last = 0;
+  function draw(now) {
+    frame = 0;
+    const k = reducedMotion ? 1 : 1 - Math.exp(-Math.min((now-last)/1000, .06) * 8);
     last = now;
-    updateHeroLayout();
-    stepPhysics(dt);
-
-    // tunnel
-    const tunnelSec = document.getElementById("tunnel");
-    if (tunnelSec) {
-      const r = tunnelSec.getBoundingClientRect();
-      const inTunnel = r.top < window.innerHeight * 0.7 && r.bottom > window.innerHeight * 0.3;
-      tunnelGroup.visible = inTunnel;
-      heroGroup.visible = heroGroup.visible && !inTunnel;
-      if (inTunnel) {
-        const prog = THREE.MathUtils.clamp(
-          1 - r.top / window.innerHeight,
-          0,
-          1
-        );
-        const arr = tunnelGeo.attributes.position.array;
-        for (let i = 0; i < tunnelCount; i++) {
-          arr[i * 3 + 2] += (0.8 + prog * 2.5) * dt;
-          if (arr[i * 3 + 2] > 2) arr[i * 3 + 2] = -12;
-        }
-        tunnelGeo.attributes.position.needsUpdate = true;
-        camera.position.z = 4.2 - prog * 1.5;
-      }
-    }
-
-    // Clip hero pile to the rounded stage rect (tunnel uses full canvas)
-    const tunnelOn = tunnelGroup.visible;
-    if (!tunnelOn && heroRect.valid && heroGroup.visible) {
-      renderer.setScissorTest(true);
-      renderer.setScissor(heroRect.x, heroRect.y, heroRect.w, heroRect.h);
-      renderer.setViewport(heroRect.x, heroRect.y, heroRect.w, heroRect.h);
-      // Match aspect to scissor so objects aren't stretched
-      camera.aspect = heroRect.w / Math.max(1, heroRect.h);
-      camera.updateProjectionMatrix();
-    } else {
-      renderer.setScissorTest(false);
-      renderer.setViewport(0, 0, window.innerWidth * renderer.getPixelRatio(), window.innerHeight * renderer.getPixelRatio());
-      camera.aspect = window.innerWidth / window.innerHeight;
-      camera.updateProjectionMatrix();
-    }
-
+    const goal = assembled ? 0 : 1 - scrollAmount;
+    open += (goal - open) * k;
+    yaw += (targetYaw - yaw) * k;
+    pitch += (targetPitch - pitch) * k;
+    camera.position.set(10 * Math.sin(yaw), 10 * Math.tan(pitch), 10 * Math.cos(yaw));
+    camera.position.y -= .3 * open;
+    camera.lookAt(0, -.3 * open, 0);
+    camera.zoom = 1 + .26 * (1 - open);
+    camera.updateProjectionMatrix();
+    pose(open);
     renderer.render(scene, camera);
-    requestAnimationFrame(render);
-  };
-  requestAnimationFrame(render);
-
-  return {
-    setScrollProgress(p) {
-      scrollProgress = p;
-    },
-    renderer,
-    scene,
-  };
+    stage.classList.add("live");
+    if (Math.abs(goal-open) + Math.abs(targetYaw-yaw) + Math.abs(targetPitch-pitch) > .001) request();
+  }
+  function request() {
+    if (!frame) frame = requestAnimationFrame(draw);
+  }
+  function size() {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    if (!w || !h) return;
+    renderer.setPixelRatio(Math.min(2, window.devicePixelRatio || 1));
+    renderer.setSize(w, h, false);
+    const units = Math.max(4.85 / w, 6.35 / h) / 2;
+    camera.right = w * units;
+    camera.left = -camera.right;
+    camera.top = h * units;
+    camera.bottom = -camera.top;
+    request();
+  }
+  new ResizeObserver(size).observe(stage);
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    assembled = !assembled;
+    button.setAttribute("aria-pressed", assembled);
+    button.textContent = assembled ? "Separa" : "Assembla";
+    request();
+  });
+  if (!reducedMotion) {
+    window.addEventListener("pointermove", e => {
+      if (e.pointerType === "touch") return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.bottom < 0 || rect.top > innerHeight) return;
+      const clamp = T.MathUtils.clamp;
+      targetYaw = .63 + clamp((e.clientX-rect.left)/rect.width - .5,-.5,.5) * .75;
+      targetPitch = .52 - clamp((e.clientY-rect.top)/rect.height - .5,-.5,.5) * .32;
+      request();
+    }, { passive: true });
+    scroll.on(px => {
+      const next = T.MathUtils.clamp(px / (innerHeight * .72), 0, .8);
+      if (next !== scrollAmount) {
+        scrollAmount = next;
+        request();
+      }
+    });
+  }
 }
