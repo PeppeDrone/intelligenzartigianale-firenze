@@ -3,47 +3,9 @@ import { runPreloader } from "./modules/preloader.js";
 import { initMenu } from "./modules/menu.js";
 import { initForm } from "./modules/form.js";
 import { initVignettes } from "./modules/vignettes.js";
-import { initReel } from "./modules/reel.js";
-import { initProcess } from "./modules/process.js";
 import { initWebGL } from "./modules/webgl.js";
-import { initPins } from "./modules/pin.js";
 
 const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-function initFallbackCanvas() {
-  const canvas = document.getElementById("fallback-canvas");
-  if (!canvas) return;
-  const ctx = canvas.getContext("2d");
-  const resize = () => {
-    canvas.width = window.innerWidth;
-    canvas.height = window.innerHeight;
-  };
-  resize();
-  window.addEventListener("resize", resize);
-  let t = 0;
-  const draw = () => {
-    t += 0.01;
-    const w = canvas.width;
-    const h = canvas.height;
-    ctx.fillStyle = "#050E0B";
-    ctx.fillRect(0, 0, w, h);
-    const g = ctx.createRadialGradient(
-      w * 0.5 + Math.sin(t) * 40,
-      h * 0.4,
-      20,
-      w * 0.5,
-      h * 0.5,
-      Math.max(w, h) * 0.55
-    );
-    g.addColorStop(0, "rgba(52,211,153,0.22)");
-    g.addColorStop(0.45, "rgba(27,77,62,0.35)");
-    g.addColorStop(1, "transparent");
-    ctx.fillStyle = g;
-    ctx.fillRect(0, 0, w, h);
-    requestAnimationFrame(draw);
-  };
-  requestAnimationFrame(draw);
-}
 
 function prefersNativeScroll() {
   if (reducedMotion) return true;
@@ -77,10 +39,6 @@ async function boot() {
   initMenu(scroll);
   initForm();
   initVignettes();
-  const reel = initReel();
-  initProcess(scroll);
-  initPins(scroll);
-
   document.getElementById("back-top")?.addEventListener("click", () => {
     scroll.scrollTo(0);
   });
@@ -90,27 +48,11 @@ async function boot() {
     scrollManager: scroll,
   });
 
-  let webgl = null;
-  const webglReady = (async () => {
-    try {
-      webgl = await initWebGL({
-        canvas: document.getElementById("webgl-canvas"),
-        reducedMotion,
-      });
-    } catch (err) {
-      console.warn("WebGL init failed, using fallback", err);
-      document.documentElement.classList.add("no-webgl");
-    }
-    if (!webgl) {
-      document.documentElement.classList.add("no-webgl");
-      initFallbackCanvas();
-    }
-  })();
-
-  scroll.on((px, p) => {
-    reel.update?.(px);
-    webgl?.setScrollProgress?.(p);
-  });
+  try {
+    initWebGL({ canvas: document.getElementById("webgl-canvas"), reducedMotion, scroll });
+  } catch (error) {
+    console.warn("Rendering static hardware view", error);
+  }
 
   let last = performance.now();
   const frame = (now) => {
@@ -122,7 +64,6 @@ async function boot() {
   requestAnimationFrame(frame);
 
   await preloaderDone;
-  await webglReady;
 
   scroll.scrollTo(0, true);
   scroll.measure();

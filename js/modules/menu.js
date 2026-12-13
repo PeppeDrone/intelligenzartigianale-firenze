@@ -4,7 +4,6 @@ export function initMenu(scroll) {
   const overlay = document.getElementById("menu-overlay");
   const btn = document.getElementById("menu-btn");
   const mobileBtn = document.getElementById("mobile-menu-btn");
-  const headerCenter = document.getElementById("header-center");
   if (!overlay) return { close: () => {}, open: () => {} };
 
   let open = false;
@@ -65,13 +64,6 @@ export function initMenu(scroll) {
       }
     });
   });
-
-  // Hide header center statement after leaving hero
-  if (headerCenter && scroll) {
-    scroll.on((px) => {
-      headerCenter.classList.toggle("is-hidden", px > window.innerHeight * 0.55);
-    });
-  }
 
   // Background class flipping for light sections
   const sections = [...document.querySelectorAll("[data-bg]")];
