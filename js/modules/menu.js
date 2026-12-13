@@ -8,8 +8,30 @@ export function initMenu(scroll) {
 
   let open = false;
 
+  const hideAfter = () => window.innerHeight * 0.72;
+  const showBelow = () => window.innerHeight * 0.32;
+  const syncHeader = (px) => {
+    if (open) {
+      document.documentElement.classList.remove("is-header-away");
+      return;
+    }
+    const y =
+      px ??
+      scroll?.scrollPixel ??
+      window.scrollY ??
+      document.documentElement.scrollTop ??
+      0;
+    const away = document.documentElement.classList.contains("is-header-away");
+    if (!away && y > hideAfter()) {
+      document.documentElement.classList.add("is-header-away");
+    } else if (away && y < showBelow()) {
+      document.documentElement.classList.remove("is-header-away");
+    }
+  };
+
   const setOpen = (v) => {
     open = v;
+    syncHeader();
     overlay.hidden = false;
     requestAnimationFrame(() => {
       overlay.classList.toggle("is-open", open);
@@ -65,10 +87,11 @@ export function initMenu(scroll) {
     });
   });
 
-  // Background class flipping for light sections
+  // Background class flipping for light sections + header hide past the hero.
   const sections = [...document.querySelectorAll("[data-bg]")];
   if (scroll) {
-    scroll.on(() => {
+    scroll.on((px) => {
+      syncHeader(px);
       const mid = window.innerHeight * 0.35;
       let light = false;
       for (const s of sections) {

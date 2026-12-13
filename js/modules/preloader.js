@@ -1,4 +1,4 @@
-/** Scroll/swipe-driven circuit preloader (000→100). No auto-advance. */
+/** Scroll/swipe-driven circular preloader (0→100). No auto-advance. */
 
 const SCROLL_DISTANCE = 1050;
 const HOLD_AT_100_MS = 520;
@@ -23,11 +23,6 @@ export function runPreloader({
   scrollManager = null,
 } = {}) {
   const root = document.getElementById("preloader");
-  const dial = root?.querySelector("#charge");
-  const track = root?.querySelector(".gate-track");
-  const title = root?.querySelector("#gate-title");
-  const mark = root?.querySelector(".preloader-mark");
-  const markSpans = [...document.querySelectorAll(".preloader-mark span")];
   if (!root) return Promise.resolve();
 
   const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -53,26 +48,13 @@ export function runPreloader({
   let touchY = null;
   let touchActive = false;
 
-  const thresholds = [33, 66, 100];
-  const states = ["Accendi l’officina.", "Energia attiva.", "Segnale ricevuto.", "Accesso sbloccato."];
   let previous = -1;
   const setDigits = (n) => {
     const charge = Math.floor(clamp(n, 0, 100));
     if (charge === previous) return;
     previous = charge;
-    dial.textContent = String(charge).padStart(3, "0");
-    track.setAttribute("aria-valuenow", charge);
     root.dataset.progress = charge;
     root.style.setProperty("--charge", charge + "%");
-    mark.style.setProperty("--mark-scale", 0.88 + charge * 0.0012);
-    const level = thresholds.filter(step => charge >= step).length;
-    markSpans.forEach((piece, i) => {
-      piece.classList.toggle("is-on", i <= level);
-    });
-    [...track.children].forEach((step, i) => {
-      step.classList.toggle("is-lit", i < level);
-    });
-    if (states[level] !== title.textContent) title.textContent = states[level];
   };
 
   setDigits(0);

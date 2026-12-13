@@ -6,7 +6,7 @@ function circuitTexture() {
   c.width = 1024;
   c.height = 768;
   const g = c.getContext("2d");
-  g.fillStyle = "#126049";
+  g.fillStyle = "#7A3B26";
   g.fillRect(0, 0, c.width, c.height);
   g.translate(512, 384);
   for (let side = 0; side < 4; side++) {
@@ -14,7 +14,7 @@ function circuitTexture() {
     for (let i = -10; i <= 10; i++) {
       const x = i * 14;
       const end = (side % 2 ? 427 : 318) - (i % 3) * 13;
-      g.strokeStyle = i % 4 ? "#5dba93" : "#f3ae74";
+      g.strokeStyle = i % 4 ? "#E2B04A" : "#7A3B26";
       g.lineWidth = 3;
       g.beginPath();
       g.moveTo(x, 90);
@@ -22,15 +22,15 @@ function circuitTexture() {
       g.lineTo(x * 1.65, 156 + Math.abs(x * .65));
       g.lineTo(x * 1.65, end);
       g.stroke();
-      g.fillStyle = "#f4bc82";
+      g.fillStyle = "#E2B04A";
       g.fillRect(x * 1.65 - 4, end - 4, 8, 8);
       g.fillRect(x - 4, 115, 8, 24);
     }
   }
-  g.fillStyle = "#f5f2ea";
+  g.fillStyle = "#EDEDED";
   g.font = "bold 28px monospace";
   g.fillText("IA  /  01", -359, 346);
-  g.strokeStyle = "#d1e8c1";
+  g.strokeStyle = "#E2B04A";
   g.strokeRect(-488, -360, 976, 720);
   const texture = new T.CanvasTexture(c);
   texture.colorSpace = T.SRGBColorSpace;
@@ -41,11 +41,11 @@ function circuitTexture() {
 function buildModule(scene) {
   const material = (color, shine = 35, specular = 0x777777) =>
     new T.MeshPhongMaterial({ color, shininess: shine, specular });
-  const graphite = material(0x243330), black = material(0x101918);
-  const alloy = material(0x9caea5, 65), ivory = material(0xe4ebe2, 55);
-  const copper = material(0xc9784a, 36, 0xffc899), gold = material(0xffc783);
-  const board = material(0x16604c), rubber = material(0x08100f, 4, 0x090909);
-  const light = new T.MeshBasicMaterial({ color: 0x42ffb2 });
+  const graphite = material(0x2a2a2a), black = material(0x111111);
+  const alloy = material(0x9a948c, 65), ivory = material(0xededed, 55);
+  const copper = material(0x7a3b26, 36, 0xe2b04a), gold = material(0xe2b04a);
+  const board = material(0x7a3b26), rubber = material(0x111111, 4, 0x090909);
+  const light = new T.MeshBasicMaterial({ color: 0xe2b04a });
   const base = new T.Group(), pcb = new T.Group(), lid = new T.Group(), lens = new T.Group();
   scene.add(base, pcb, lid, lens);
   function put(parent, geo, mat, x, y, z) {
@@ -160,7 +160,7 @@ function buildModule(scene) {
   disk(lens, graphite, .615, .024, .902);
   disk(lens, black, .57, .025, .916);
   const glass = put(lens, new T.SphereGeometry(.505, 48, 24),
-    material(0x0b443d, 15, 0x9bfff2), 0, .921, 0);
+    material(0x1a1512, 15, 0xe2b04a), 0, .921, 0);
   glass.scale.y = .22;
   const rim = new T.TorusGeometry(.512, .009, 8, 64);
   put(lens, rim, light, 0, .93, 0).rotation.x = Math.PI / 2;
@@ -181,15 +181,15 @@ export function initWebGL({ canvas, reducedMotion, scroll }) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-3, 3, 3, -3, .1, 40);
-  scene.add(new T.HemisphereLight(0xfff9ea, 0x557c70, 1.6));
+  scene.add(new T.HemisphereLight(0xfff9ea, 0x3a1e14, 1.6));
   function light(color, power, x, y, z) {
     const source = new T.DirectionalLight(color, power);
     source.position.set(x, y, z);
     scene.add(source);
   }
   light(0xfff6e5, 2.1, -3, 5, 3);
-  light(0x86ffcd, 2.8, 2, 2, -3);
-  light(0xffcfad, 1.05, 3, 1, 2);
+  light(0xe2b04a, 2.2, 2, 2, -3);
+  light(0x7a3b26, 1.05, 3, 1, 2);
   const pose = buildModule(scene);
   let open = 1, yaw = .63, pitch = .52;
   let targetYaw = yaw, targetPitch = pitch, scrollAmount = 0;

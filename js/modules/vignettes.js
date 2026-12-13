@@ -14,8 +14,8 @@ function prep(canvas) {
 }
 
 // All four drawings share a 600 × 300 coordinate system.
-const copper = "#E69462", mint = "#8FD3B0", paper = "#F5F2EA";
-function path(ctx, points, color = mint, width = 2) {
+const copper = "#7A3B26", gold = "#E2B04A", paper = "#F5F2EA";
+function path(ctx, points, color = gold, width = 2) {
   ctx.strokeStyle = color;
   ctx.lineWidth = width;
   ctx.beginPath();
@@ -30,42 +30,42 @@ function circle(ctx, x, y, radius, color) {
 }
 const drawers = {
   vision(ctx, t) {
-    ctx.fillStyle = "#32594d";
+    ctx.fillStyle = "#2A2A2A";
     ctx.fillRect(85, 208, 430, 32);
-    for (let i = 0; i < 13; i++) circle(ctx, 102+i*33, 224, 10, "#0b2018");
+    for (let i = 0; i < 13; i++) circle(ctx, 102+i*33, 224, 10, "#111111");
     ctx.fillStyle = paper;
     ctx.fillRect(264, 40, 72, 39);
-    ctx.fillStyle = "#4b7867";
+    ctx.fillStyle = "#3A1E14";
     ctx.fillRect(275, 79, 50, 25);
     ctx.fillStyle = copper;
     ctx.fillRect(275, 92, 50, 4);
-    circle(ctx, 323, 52, 4, "#19805b");
-    ctx.fillStyle = "#34d39923";
+    circle(ctx, 323, 52, 4, gold);
+    ctx.fillStyle = "#e2b04a23";
     ctx.beginPath();
     ctx.moveTo(278,104); ctx.lineTo(322,104); ctx.lineTo(365,208); ctx.lineTo(235,208);
     ctx.fill();
     for (let i = 0; i < 4; i++) {
       const x = 70 + (i*125 + t*70) % 500;
       ctx.globalAlpha = Math.min(1, (x-70)/60,(570-x)/60);
-      ctx.fillStyle = mint;
+      ctx.fillStyle = gold;
       ctx.fillRect(x-31,153,62,54);
-      ctx.fillStyle = "#285047";
+      ctx.fillStyle = "#1a1a1a";
       ctx.fillRect(x-29,155,58,50);
       if (i===1) path(ctx,[[x-12,154],[x,166],[x-8,174],[x+5,186]],copper,4);
       if (Math.abs(x-300)<49) {
-        ctx.strokeStyle = i===1 ? copper : "#34D399";
+        ctx.strokeStyle = i===1 ? copper : gold;
         ctx.lineWidth = 3;
         ctx.strokeRect(x-40,142,80,74);
       }
     }
     ctx.globalAlpha = 1;
-    path(ctx,[[300,104],[300,207]],"#34d399",2);
+    path(ctx,[[300,104],[300,207]],gold,2);
   },
   data(ctx, t) {
-    for (let i=0; i<5; i++) path(ctx, [[64,57+i*46],[536,57+i*46]],"#275043",1);
+    for (let i=0; i<5; i++) path(ctx, [[64,57+i*46],[536,57+i*46]],"#3A1E14",1);
     const history = [[64,215],[106,168],[148,195],[190,140],[232,159],[274,123]];
     path(ctx, history, paper, 4);
-    for (const [direction, color] of [[1,mint],[-1,copper]]) {
+    for (const [direction, color] of [[1,gold],[-1,copper]]) {
       const forecast = [[274,123],[320,149],[365,127-direction*17],[415,131-direction*36],[465,142-direction*46],[530,131-direction*(73+10*Math.sin(t))]];
       ctx.setLineDash([6,5]);
       path(ctx,forecast,color,3);
@@ -78,25 +78,25 @@ const drawers = {
     for(const x of [126,319]) {
       ctx.fillStyle=paper;
       ctx.fillRect(x,43,155,214);
-      ctx.fillStyle="#295346";
+      ctx.fillStyle=copper;
       ctx.fillRect(x+17,62,60,10);
       for(let j=0;j<7;j++){
         const y=100+19*j;
-        ctx.fillStyle=j===4 ? "#b86234":"#97b6a8";
+        ctx.fillStyle=j===4 ? gold:"#9a948c";
         ctx.fillRect(x+17,y,58,6);
         ctx.fillRect(x+99,y,j===4 && x===126?19:36,6);
       }
     }
     const y=166 - Math.max(0, Math.cos(t*2))*76;
-    ctx.strokeStyle=y>165?copper:"#34D399";
+    ctx.strokeStyle=y>165?copper:gold;
     ctx.lineWidth=3;
     ctx.strokeRect(111,y,378,25);
   },
   fleet(ctx, t) {
     const route=[[72,210],[148,210],[148,113],[262,113],[262,203],[419,203],[419,83],[525,83]];
-    path(ctx,[[70,70],[350,70],[350,240]],"#32574a");
-    path(ctx,[[85,155],[487,155],[487,255]],"#32574a");
-    path(ctx,route,mint,4);
+    path(ctx,[[70,70],[350,70],[350,240]],"#3A1E14");
+    path(ctx,[[85,155],[487,155],[487,255]],"#3A1E14");
+    path(ctx,route,gold,4);
     circle(ctx,72,210,10,paper);
     circle(ctx,525,83,10,copper);
     const segment=(t*.9)%7, i=Math.floor(segment), f=segment-i;
@@ -109,7 +109,7 @@ const drawers = {
     ctx.fillRect(10,-10,12,20);
   },
   dairy(ctx, w, h, t) {
-    ctx.fillStyle = "#0a1f18";
+    ctx.fillStyle = "#111111";
     ctx.fillRect(0, 0, w, h);
     ctx.fillStyle = paper;
     ctx.globalAlpha = 0.9;
@@ -117,21 +117,21 @@ const drawers = {
     ctx.ellipse(w * 0.5, h * 0.55, w * 0.22, h * 0.16, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 0.35;
-    ctx.fillStyle = mint;
+    ctx.fillStyle = gold;
     ctx.beginPath();
     ctx.ellipse(w * 0.5, h * 0.5 + Math.sin(t) * 4, w * 0.12, h * 0.08, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#34D399";
+    ctx.strokeStyle = gold;
     ctx.strokeRect(w * 0.18, h * 0.2, w * 0.64, h * 0.58);
   },
 
   pasta(ctx, w, h, t) {
-    ctx.fillStyle = "#0F3529";
+    ctx.fillStyle = "#111111";
     ctx.fillRect(0, 0, w, h);
     for (let i = 0; i < 10; i++) {
       const x = ((i * 0.1 + t * 0.05) % 1) * w;
-      ctx.strokeStyle = i % 2 ? mint : "#3E8A6C";
+      ctx.strokeStyle = i % 2 ? gold : copper;
       ctx.beginPath();
       ctx.moveTo(x, h * 0.2);
       ctx.bezierCurveTo(x + 20, h * 0.4, x - 20, h * 0.6, x, h * 0.8);
@@ -176,7 +176,7 @@ export function initVignettes() {
       if (item.card.closest("#soluzioni")) {
         ctx.save();
         ctx.scale(w / 600, h / 300);
-        ctx.fillStyle = "#0b251d";
+        ctx.fillStyle = "#111111";
         ctx.fillRect(0, 0, 600, 300);
         item.draw(ctx, t);
         ctx.restore();
