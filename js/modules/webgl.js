@@ -168,16 +168,20 @@ function buildModule(scene) {
   put(lens, glint, ivory, 0, 1, 0).rotation.x = -Math.PI / 2;
 
   return (open) => {
+    // Rest offsets seat the stack. The open terms are the explosion,
+    // and they are sized so open = 1 matches the original spread.
     base.position.y = -1.32 - open * 1.13;
-    pcb.position.y = base.position.y + .72 + open * .8;
-    lid.position.y = pcb.position.y + .27 + open * 1.04;
-    lens.position.y = lid.position.y + .69 + open * .6;
+    pcb.position.y = base.position.y + .36 + open * 1.16;
+    lid.position.y = pcb.position.y + .08 + open * 1.23;
+    lens.position.y = lid.position.y + .34 + open * .95;
   };
 }
 
+const REST_YAW = 0.63;
+const REST_PITCH = 0.52;
+
 export function initWebGL({ canvas, reducedMotion, scroll }) {
   const stage = canvas.parentElement;
-  const button = document.getElementById("assemble");
   const renderer = new T.WebGLRenderer({ canvas, antialias: true, alpha: true });
   const scene = new T.Scene();
   const camera = new T.OrthographicCamera(-3, 3, 3, -3, .1, 40);
@@ -191,14 +195,21 @@ export function initWebGL({ canvas, reducedMotion, scroll }) {
   light(0xe2b04a, 2.2, 2, 2, -3);
   light(0x7a3b26, 1.05, 3, 1, 2);
   const pose = buildModule(scene);
-  let open = 1, yaw = .63, pitch = .52;
-  let targetYaw = yaw, targetPitch = pitch, scrollAmount = 0;
-  let assembled = false, frame = 0, last = 0;
+  let open = 1, yaw = REST_YAW, pitch = REST_PITCH;
+  let targetYaw = yaw, targetPitch = pitch;
+  let scrollClose = 0, pointerPull = 0;
+  let frame = 0, last = 0;
+  const clamp = T.MathUtils.clamp;
+  function goalOpen() {
+    // Scroll through the hero seats the stack. The pointer pulls the
+    // remaining gap shut, and both reverse as soon as the input does.
+    return (1 - scrollClose) * (1 - pointerPull);
+  }
   function draw(now) {
     frame = 0;
-    const k = reducedMotion ? 1 : 1 - Math.exp(-Math.min((now-last)/1000, .06) * 8);
+    const k = reducedMotion ? 1 : 1 - Math.exp(-Math.min((now - last) / 1000, .06) * 8);
     last = now;
-    const goal = assembled ? 0 : 1 - scrollAmount;
+    const goal = goalOpen();
     open += (goal - open) * k;
     yaw += (targetYaw - yaw) * k;
     pitch += (targetPitch - pitch) * k;
@@ -210,7 +221,7 @@ export function initWebGL({ canvas, reducedMotion, scroll }) {
     pose(open);
     renderer.render(scene, camera);
     stage.classList.add("live");
-    if (Math.abs(goal-open) + Math.abs(targetYaw-yaw) + Math.abs(targetPitch-pitch) > .001) request();
+    if (Math.abs(goal - open) + Math.abs(targetYaw - yaw) + Math.abs(targetPitch - pitch) > .001) request();
   }
   function request() {
     if (!frame) frame = requestAnimationFrame(draw);
@@ -228,27 +239,47 @@ export function initWebGL({ canvas, reducedMotion, scroll }) {
     request();
   }
   new ResizeObserver(size).observe(stage);
-  button.hidden = false;
-  button.addEventListener("click", () => {
-    assembled = !assembled;
-    button.setAttribute("aria-pressed", assembled);
-    button.textContent = assembled ? "Separa" : "Assembla";
-    request();
-  });
   if (!reducedMotion) {
-    window.addEventListener("pointermove", e => {
+    window.addEventListener("pointermove", (e) => {
       if (e.pointerType === "touch") return;
       const rect = stage.getBoundingClientRect();
-      if (rect.bottom < 0 || rect.top > innerHeight) return;
-      const clamp = T.MathUtils.clamp;
-      targetYaw = .63 + clamp((e.clientX-rect.left)/rect.width - .5,-.5,.5) * .75;
-      targetPitch = .52 - clamp((e.clientY-rect.top)/rect.height - .5,-.5,.5) * .32;
+      if (rect.width < 2 || rect.height < 2 || rect.bottom < 0 || rect.top > innerHeight) {
+        pointerPull = 0;
+        targetYaw = REST_YAW;
+        targetPitch = REST_PITCH;
+        request();
+        return;
+      }
+      const nx = (e.clientX - (rect.left + rect.width / 2)) / (rect.width * 0.5);
+      const ny = (e.clientY - (rect.top + rect.height / 2)) / (rect.height * 0.5);
+      const dist = Math.hypot(nx, ny);
+      pointerPull = clamp(1 - dist / 1.85, 0, 1);
+      if (dist > 2.4) {
+        targetYaw = REST_YAW;
+        targetPitch = REST_PITCH;
+      } else {
+        targetYaw = REST_YAW + clamp(nx, -1.15, 1.15) * 0.48;
+        targetPitch = REST_PITCH - clamp(ny, -1.15, 1.15) * 0.26;
+      }
       request();
     }, { passive: true });
-    scroll.on(px => {
-      const next = T.MathUtils.clamp(px / (innerHeight * .72), 0, .8);
-      if (next !== scrollAmount) {
-        scrollAmount = next;
+    window.addEventListener("pointerleave", () => {
+      pointerPull = 0;
+      targetYaw = REST_YAW;
+      targetPitch = REST_PITCH;
+      request();
+    });
+    scroll?.on((px) => {
+      const rect = stage.getBoundingClientRect();
+      const docTop = rect.top + px;
+      // Close across a short stretch of the hero so the stack is still
+      // on screen when it seats, including the taller mobile hero.
+      const start = Math.max(0, docTop - innerHeight * 0.72);
+      const room = Math.max(140, docTop - 72);
+      const travel = Math.max(140, Math.min(innerHeight * 0.34, room));
+      const next = clamp((px - start) / travel, 0, 1);
+      if (next !== scrollClose) {
+        scrollClose = next;
         request();
       }
     });

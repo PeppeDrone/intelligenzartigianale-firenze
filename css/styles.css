@@ -1173,14 +1173,6 @@ html.is-ready .header-actions .pill:nth-child(3) { transition-delay: 0.1s; }
     linear-gradient(180deg, #111111 0%, #2A2A2A 78%, #3A1E14 160%),
     var(--bg-deep);
 }
-#hero-stage figcaption span::before {
-  content: "";
-  display: inline-block;
-  background: var(--copper);
-  height: .7em;
-  width: .7em;
-  margin-right: .9em;
-}
 .gate-core { text-align: center; }
 .dial {
   position: relative;
@@ -1274,16 +1266,13 @@ html.is-ready .header-actions .pill:nth-child(3) { transition-delay: 0.1s; }
 #hero-stage figcaption {
   border-top: 1px solid var(--hairline);
   display: flex;
-  justify-content: space-between;
+  justify-content: flex-end;
   align-items: center;
   min-height: 3.2rem;
   color: var(--gold);
   font-size: clamp(.65rem, .85vw, .8rem);
 }
 #assemble { color: var(--ink); font-size: inherit; padding: 1rem 0 1rem .5rem; }
-#assemble::after { content: ' ↘'; color: var(--gold); }
-#assemble[aria-pressed=true]::after { content: ' ↗'; }
-#assemble:hover { color: var(--gold); }
 #soluzioni { border-top: 1px solid var(--hairline); }
 #soluzioni .big-title, #chi-siamo h2 { font-size: clamp(2.4rem, 6vw, 6rem); letter-spacing: -.05em; }
 #soluzioni .work-media { aspect-ratio: 2 / 1; }
