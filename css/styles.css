@@ -1281,11 +1281,22 @@ html.is-ready .header-actions .pill:nth-child(3) { transition-delay: 0.1s; }
   display:grid;
   grid-template-columns: repeat(3,1fr);
   gap: 3vw;
-  border-top: 1px solid var(--hairline);
-  margin-top: clamp(2rem,6vw,6rem);
-  padding-top: 1rem;
+  position: relative;
+  border-top: 0;
+  margin-top: clamp(2.75rem, 7vw, 7.5rem);
+  padding-top: clamp(1.75rem, 3.5vw, 2.75rem);
   color: var(--text-muted);
   line-height: 1.45;
+}
+.capabilities::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--copper) 0%, var(--gold) 100%);
+  pointer-events: none;
 }
 .capabilities b { color: var(--ink); font-weight: 500; display:block; margin-bottom:.3em; }
 #chi-siamo h2 { max-width: 18em; line-height: 1.02; text-wrap: balance; }
