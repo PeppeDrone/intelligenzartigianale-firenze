@@ -14,7 +14,7 @@ Sito statico (GitHub Pages) di **Intelligenza Artigianale**: soluzioni AI su mis
 - Proposta: «Dimmi il problema. Eccolo risolto. Questo è il prezzo.» — primo problema gratis
 - Fondatori: Piergiuseppe Liuzzi e Niccolò Stefanini
 - Clienti reali (fatti): Arre Formaggi, Taralloro
-- Contatto: email `liuzzi.piergiuseppe@gmail.com`, telefono / WhatsApp `+39 338 227 4066`, Via Retina 112, Firenze
+- Contatto: email `intelligenzartigianale.firenze@gmail.com`, telefono / WhatsApp `+39 338 227 4066`, sede: La tua azienda
 
 ## Sviluppo locale
 
