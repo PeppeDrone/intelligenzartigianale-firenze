@@ -1294,7 +1294,7 @@ html.is-ready .header-actions .pill:nth-child(3) { transition-delay: 0.1s; }
   top: 0;
   left: 0;
   right: 0;
-  height: 3px;
+  height: 4px;
   background: linear-gradient(90deg, var(--copper) 0%, var(--gold) 100%);
   pointer-events: none;
 }
