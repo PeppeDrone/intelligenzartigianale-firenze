@@ -29,15 +29,17 @@
     "description": "Soluzioni AI su misura per imprese: visione artificiale, automazione operativa, processi documentali.",
     "url": "https://intelligenzartigianale-firenze.it/",
     "telephone": "+39 338 227 4066",
+    "email": "liuzzi.piergiuseppe@gmail.com",
     "address": {
       "@type": "PostalAddress",
+      "streetAddress": "Via Retina 112",
       "addressLocality": "Firenze",
       "addressRegion": "Toscana",
       "addressCountry": "IT"
     },
     "founder": [
       { "@type": "Person", "name": "Piergiuseppe Liuzzi", "jobTitle": "Co-fondatore" },
-      { "@type": "Person", "name": "Andrea Mannini", "jobTitle": "Co-fondatore" }
+      { "@type": "Person", "name": "Niccolò Stefanini", "jobTitle": "Co-fondatore" }
     ]
   }
   </script>
@@ -85,11 +87,6 @@
           <a class="menu-link" href="#contatti"><span class="roll-text"><span><em>Contatti</em><em>Contatti</em></span></span><span class="link-arrow"></span></a>
         </nav>
       </div>
-      <div class="menu-card" style="--open-delay:.08s">
-        <p class="menu-note">Agevolazioni</p>
-        <p>Ti aiutiamo a capire quali bandi e incentivi digitali possono finanziare il tuo progetto AI.</p>
-        <p style="margin-top:.85rem"><a class="pill pill-dark" href="#agevolazioni" style="display:inline-flex">Scopri i bandi<span class="dot" style="margin-left:.5em"></span></a></p>
-      </div>
     </div>
   </div>
 
@@ -111,8 +108,7 @@
               <canvas id="webgl-canvas" aria-label="Modulo di visione in 3D con ottica, sensore e scheda elettronica"></canvas>
             </div>
             <figcaption class="mono">
-              <span>Fig. 01 &nbsp; / &nbsp; Hardware + AI</span>
-              <button id="assemble" type="button" class="interactive mono" hidden>Assembla</button>
+              <span id="assemble">Assembla</span>
             </figcaption>
           </figure>
         </section>
@@ -183,16 +179,6 @@
           </div>
         </section>
 
-        <!-- AGEVOLAZIONI -->
-        <section class="section" id="agevolazioni" data-bg="dark">
-          <div class="band-dark">
-            <span class="kicker">Bandi & agevolazioni</span>
-            <h2 class="big-title" style="font-size:clamp(1.8rem,4.5vw,3.8rem);max-width:14em">Quali bandi può usare<br>la tua azienda?</h2>
-            <p class="muted" style="max-width:34em;margin:1.25rem 0 1.75rem;font-size:clamp(1rem,1.4vw,1.25rem);line-height:1.45">Ti aiutiamo a individuare incentivi e misure pubbliche per progetti digitali e AI — e a capire cosa ha senso chiedere davvero.</p>
-            <a class="pill pill-light" href="https://wa.me/393382274066?text=Salve%2C%20vorrei%20sapere%20quali%20bandi%20o%20agevolazioni%20possono%20interessare%20la%20mia%20azienda." target="_blank" rel="noopener noreferrer">Chiedici dei bandi<span class="dot" style="margin-left:.5em"></span></a>
-          </div>
-        </section>
-
         <!-- METODO -->
         <section class="section" id="metodo" data-bg="dark">
           <header class="section-head">
@@ -200,7 +186,7 @@
               <span class="kicker">Metodo</span>
               <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Dimmi il problema.<br>Eccolo risolto.<br>Questo è il prezzo.</h2>
             </div>
-            <p class="aside">Primo problema risolto gratis come prova. Se funziona davvero, lo compri a un prezzo onesto — circa un terzo rispetto ai competitor, con ricerca e implementazione ai massimi livelli.</p>
+            <p class="aside">Primo problema risolto gratis come prova. Se funziona davvero, lo compri a un prezzo giusto, con ricerca e implementazione ai massimi livelli.</p>
           </header>
           <div class="method-steps">
             <div class="method-step">
@@ -245,7 +231,22 @@
         <section class="section section-light" id="chi-siamo" data-bg="light">
           <span class="kicker">I fondatori</span>
           <h2 class="big-title">Portiamo la ricerca dove si lavora, dal banco di prova alla fabbrica.</h2>
-          <p>Piergiuseppe Liuzzi <span aria-hidden="true">/</span> Andrea Mannini</p>
+          <ul class="founders">
+            <li class="founder">
+              <img class="founder-photo" src="img/founders/piergiuseppe-liuzzi.webp" alt="Piergiuseppe Liuzzi" width="160" height="160" loading="lazy" decoding="async">
+              <div class="founder-meta">
+                <p class="founder-name">Piergiuseppe Liuzzi</p>
+                <p class="founder-role">Co-fondatore</p>
+              </div>
+            </li>
+            <li class="founder">
+              <img class="founder-photo" src="img/founders/niccolo-stefanini.webp" alt="Niccolò Stefanini" width="160" height="160" loading="lazy" decoding="async">
+              <div class="founder-meta">
+                <p class="founder-name">Niccolò Stefanini</p>
+                <p class="founder-role">Co-fondatore</p>
+              </div>
+            </li>
+          </ul>
         </section>
 
         <!-- CONTATTI -->
@@ -253,15 +254,31 @@
           <header class="section-head">
             <div>
               <span class="kicker">Contatti</span>
-              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Raccontaci<br>la tua giornata.</h2>
+              <h2 class="big-title" style="font-size:clamp(2rem,5vw,4.5rem)">Parliamo del<br>tuo progetto.</h2>
             </div>
-            <p class="aside">Firenze · Solo WhatsApp o SMS, niente chiamate</p>
+            <p class="aside">Firenze · Rispondiamo di persona</p>
           </header>
           <div class="contact-layout">
             <div class="contact-card">
-              <p>Scrivici su WhatsApp o SMS. Descrivi il problema in due righe: ti rispondiamo noi, di persona.</p>
-              <p><a class="wa" href="https://wa.me/393382274066" target="_blank" rel="noopener noreferrer">WhatsApp +39 338 227 4066</a></p>
-              <p><a class="wa" href="sms:+393382274066">SMS +39 338 227 4066</a></p>
+              <p>Scrivici o chiamaci: ti ascoltiamo e ti diciamo con chiarezza se e come possiamo aiutarti.</p>
+              <ul class="contact-details">
+                <li>
+                  <span class="contact-label">Email</span>
+                  <a href="mailto:liuzzi.piergiuseppe@gmail.com">liuzzi.piergiuseppe@gmail.com</a>
+                </li>
+                <li>
+                  <span class="contact-label">Telefono</span>
+                  <a href="tel:+393382274066">+39 338 227 4066</a>
+                </li>
+                <li>
+                  <span class="contact-label">WhatsApp</span>
+                  <a href="https://wa.me/393382274066" target="_blank" rel="noopener noreferrer">Messaggio su WhatsApp</a>
+                </li>
+                <li>
+                  <span class="contact-label">Sede</span>
+                  <span>Via Retina 112, Firenze</span>
+                </li>
+              </ul>
             </div>
             <form class="form-grid interactive" id="day-form" novalidate>
               <div class="field">
@@ -313,15 +330,15 @@
           </div>
           <div class="footer-col">
             <h4>Contatti</h4>
+            <a href="mailto:liuzzi.piergiuseppe@gmail.com">Email</a>
+            <a href="tel:+393382274066">+39 338 227 4066</a>
             <a href="https://wa.me/393382274066" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-            <a href="sms:+393382274066">SMS</a>
             <a href="privacy.html">Privacy e cookie</a>
-            <a href="#agevolazioni">Bandi & agevolazioni</a>
           </div>
         </div>
         <div class="footer-bottom">
-          <p>© <span id="y">2026</span> Intelligenza Artigianale · Firenze</p>
-          <p>Solo WhatsApp o SMS · +39 338 227 4066</p>
+          <p>© <span id="y">2026</span> Intelligenza Artigianale · Via Retina 112, Firenze</p>
+          <p><a href="mailto:liuzzi.piergiuseppe@gmail.com">liuzzi.piergiuseppe@gmail.com</a> · <a href="tel:+393382274066">+39 338 227 4066</a></p>
           <button class="back-top" id="back-top" type="button" aria-label="Torna su">↑</button>
         </div>
       </footer>
